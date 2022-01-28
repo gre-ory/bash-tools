@@ -1,0 +1,6 @@
+#!/bin/bash
+if [[ $# -gt 0 ]]; then
+  echo $1 | awk -F 'T' '{ print $2 }'
+else
+  cat "-" | awk -F 'T' '{ print $2 }'
+fi

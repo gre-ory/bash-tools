@@ -1,0 +1,15 @@
+#!/bin/bash
+
+#
+# palette
+#
+
+PALETTE_FILE="$( dirname $( which $0 ) )/_data/palette-${1}.json"
+if [[ -e "${PALETTE_FILE}" ]]; then
+	COLOR=$( cat ${PALETTE_FILE} | jq -r ".levels[] | select( .value <= ${2} ) | .color" | head -n 1 )
+	if [[ "${COLOR}" != "" ]]; then
+		echo -n -e $( color ${COLOR} ${2} )
+		exit
+	fi
+fi
+echo -n -e "${2}"

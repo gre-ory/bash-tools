@@ -1,0 +1,12 @@
+#!/bin/bash
+
+RESOURCE="$( dirname $( which $0 ) )/_resource/json.txt"
+
+print-step "stats"
+
+assert-equals ".total.nb" "10" "$( cat $RESOURCE | json | jq '.total' | stats | jq '.nb' )"
+assert-equals ".total.tot" "589" "$( cat $RESOURCE | json | jq '.total' | stats | jq '.tot' )"
+assert-equals ".total.min" "21" "$( cat $RESOURCE | json | jq '.total' | stats | jq '.min' )"
+assert-equals ".total.avg" "58" "$( cat $RESOURCE | json | jq '.total' | stats | jq '.avg' )"
+assert-equals ".total.max" "103" "$( cat $RESOURCE | json | jq '.total' | stats | jq '.max' )"
+assert-equals ".total.50%" "53" "$( cat $RESOURCE | json | jq '.total' | stats | jq '.percentile["50"]' )"

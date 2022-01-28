@@ -1,0 +1,9 @@
+#!/bin/bash
+
+RESOURCE="$( dirname $( which $0 ) )/_resource/ulf.txt" 
+
+print-step "first-timestamp"
+
+assert-equals "" "2019-11-22T13:26:13 - 2019-11-22T13:26:23" "$( cat $RESOURCE | time-range )"
+assert-equals "" "2019-11-22T13:26:14 - 2019-11-22T13:26:23" "$( cat $RESOURCE | tail -n +2 | time-range )"
+assert-equals "" "2019-11-22T13:26:13 - 2019-11-22T13:26:23" "$( time-range $RESOURCE )"

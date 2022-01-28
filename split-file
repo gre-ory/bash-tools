@@ -1,0 +1,40 @@
+#!/bin/bash
+
+if [[ $# -ne 2 ]]; then
+  >&2 print-ko "usage: $( basename $0 ) <main-file> <max-line>"
+  exit 1
+fi
+
+#
+# arguments
+#
+
+MAIN_FILE=${1}
+MAX_LINE=${2}
+
+#
+# execute
+#
+
+print-step "splitting file ${MAIN_FILE} by ${MAX_LINE} lines"
+
+COUNT=1
+FROM_LINE=1
+NB_LINE=$( nb-line $MAIN_FILE )
+while [[ ${FROM_LINE} -le ${NB_LINE} ]]; do
+  (( TO_LINE = ${FROM_LINE} + ${MAX_LINE} - 1 ))
+  if [[ ${TO_LINE} -gt ${NB_LINE} ]]; then
+    TO_LINE=${NB_LINE}
+  fi
+  
+  SUB_FILE=${MAIN_FILE}.split_${FROM_LINE}-${TO_LINE}  
+  rm -f ${SUB_FILE}
+  cat $MAIN_FILE | tail --lines=+${FROM_LINE} | head -n ${MAX_LINE} > ${SUB_FILE}
+  
+  print-info "#${COUNT} - ${SUB_FILE} - from line #${FROM_LINE} to #${TO_LINE} - $( nb-line ${SUB_FILE} ) lines"
+         
+  (( COUNT = ${COUNT} + 1 ))
+  (( FROM_LINE = ${TO_LINE} + 1 ))
+done
+
+print-new-line

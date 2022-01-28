@@ -1,0 +1,8 @@
+#!/bin/bash
+JQ_STDERR=$( mktemp )
+json | jq "$1" 2> ${JQ_STDERR} | stats -l
+# | jq -r '["| nb =",.nb,"| avg =",.avg,"| min =",.min,"| 50% =",.percentile["50"],"| 75% =",.percentile["75"],"| 90% =",.percentile["90"],"| max =",.max,"|"] | join( " " )'| sed -r 's/([0-9])([0-9][0-9][0-9]\s)/\1.\2/g' | sed -r 's/([0-9])([0-9][0-9][0-9]\.)/\1.\2/g'
+if [[ "$( nb-line ${JQ_STDERR} )" != "0" ]]; then
+  >&2 print-ko "nb jq error: $( nb-line ${JQ_STDERR} )"
+fi
+rm -f ${JQ_STDERR}

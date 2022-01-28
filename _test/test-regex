@@ -1,0 +1,17 @@
+#!/bin/bash
+
+print-step "regex on 'toto titi tata tutu'"
+
+assert-equals "toto" "toto" "$( echo 'toto titi tata tutu' | regex 'toto' )"
+
+assert-equals "t(it)i" "titi" "$( echo 'toto titi tata tutu' | regex 't(it)i' )"
+assert-equals "t(it)i 0" "titi" "$( echo 'toto titi tata tutu' | regex 't(it)i' 0 )"
+assert-equals "t(it)i 1" "it" "$( echo 'toto titi tata tutu' | regex 't(it)i' 1 )"
+assert-equals "t(it)i 2" "" "$( echo 'toto titi tata tutu' | regex 't(it)i' 2 )"
+
+assert-equals "t([aeiou]*) 1" "o" "$( echo 'toto titi tata tutu' | regex 't([aeiou]*)' 1 )"
+assert-equals "[a-z] ([a-z]*) 1" "titi" "$( echo 'toto titi tata tutu' | regex '[a-z] ([a-z]*)' 1 )"
+assert-equals "[a-z] ([a-z]*) 0" "o titi" "$( echo 'toto titi tata tutu' | regex '[a-z] ([a-z]*)' 0 )"
+assert-equals "([a-z])([a-z])([a-z])([a-z]) 4 3 2 1" "o,t,o,t" "$( echo 'toto titi tata tutu' | regex '([a-z])([a-z])([a-z])([a-z])' 4 3 2 1 )"
+assert-equals "([a-z])([a-z])([a-z])([a-z]) ([a-z])([a-z])([a-z])([a-z]) 6 0 2" "i,toto titi,o" "$( echo 'toto titi tata tutu' | regex '([a-z])([a-z])([a-z])([a-z]) ([a-z])([a-z])([a-z])([a-z])' 6 0 2 )"
+assert-equals "([a-z])([a-z])([a-z])([a-z]) ([a-z])([a-z])([a-z])([a-z]) ([a-z])([a-z])([a-z])([a-z]) 10 12 8" "a,a,i" "$( echo 'toto titi tata tutu' | regex '([a-z])([a-z])([a-z])([a-z]) ([a-z])([a-z])([a-z])([a-z]) ([a-z])([a-z])([a-z])([a-z])' 10 12 8 )"

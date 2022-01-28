@@ -1,0 +1,10 @@
+#!/bin/bash
+
+if [[ "$#" -ge 2 ]]; then
+  START=$( date -d "$( echo $1 | tr 'T' ' ' | tr -d 'Z' )" "+%s" )
+  END=$( date -d "$( echo $2 | tr 'T' ' ' | tr -d 'Z' )" "+%s" )
+  if [[ "$START" -le "$END" ]]; then
+    (( DIFF = $END - $START ))
+    echo $DIFF
+  fi
+fi

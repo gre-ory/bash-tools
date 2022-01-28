@@ -1,0 +1,27 @@
+#!/bin/bash
+
+#
+# options
+#
+
+PRETTY_LINE_STATS='false'
+
+OPTIND=1
+while getopts 'l' OPTION; do
+  case "${OPTION}" in
+    l) PRETTY_LINE_STATS='true' ;;
+    *) print-error "wrong option!" ; exit 1 ;;
+  esac
+done
+shift $((OPTIND-1))
+[ "${1:-}" = "--" ] && shift
+
+#
+# execute
+#
+
+if [[ "${PRETTY_LINE_STATS}" == "true" ]]; then
+  awk -f $( dirname $( which $0 ) )/_awk/stat.awk | jq -r '["| nb =",.nb,"| avg =",.avg,"| min =",.min,"| 50% =",.percentile["50"],"| 75% =",.percentile["75"],"| 90% =",.percentile["90"],"| max =",.max,"|"] | join( " " )'| sed -r 's/([0-9])([0-9][0-9][0-9]\s)/\1.\2/g' | sed -r 's/([0-9])([0-9][0-9][0-9]\.)/\1.\2/g'
+else
+  awk -f $( dirname $( which $0 ) )/_awk/stat.awk | jq '.'
+fi

@@ -1,0 +1,8 @@
+#!/bin/bash
+if [[ $# -eq 3 ]]; then
+  awk -v prefix="${1}" -v separator="${2}" -v suffix="${3}" 'BEGIN{ r=""; s=""; } { r=""r""s""$0; s=separator; } END{ print prefix""r""suffix; }'
+elif [[ $# -le 1 ]]; then
+  awk -v separator="${1}" 'BEGIN{ r=""; s=""; } { r=""r""s""$0; s=separator; } END{ print r; }'
+else
+  >&2 print-error "missing arguments!"
+fi

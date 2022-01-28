@@ -1,0 +1,9 @@
+#!/bin/bash
+
+RESOURCE="$( dirname $( which $0 ) )/_resource/json.txt"
+
+print-step "json-timestat"
+
+assert-equals ".total" "70" "$( cat $RESOURCE | head -n 1 | json | jq '.total' )"
+assert-equals ".self" "11" "$( cat $RESOURCE | head -n 1 | json | jq '.self' )"
+assert-equals ".steps[0].total" "27" "$( cat $RESOURCE | head -n 1 | json | jq '.steps[0].total' )"

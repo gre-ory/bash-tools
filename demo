@@ -1,0 +1,34 @@
+#!/bin/bash
+
+print-step "step >>> $( color green green )"
+print-sub-step "sub-step >>> $( color cyan cyan )"
+print-cmd "cmd args >>> $( color pink pink )"
+print-debug "debug >>> $( color gray gray )"
+print-info "info >>> $( color white white )"
+print-warning "warning >>> $( color orange orange )"
+print-error "error >>> $( color red red )"
+print-status yellow "!!" "status >>> $( color purple comment )"
+
+print-new-line
+
+print-ok "OK >>> $( color green green )"
+print-ko "KO >>> $( color red red )"
+
+print-step "colors"
+for COLOR in $( jq -r 'keys_unsorted[]' ~/_git/cde-tools/_data/colors.json ); do
+    print-info "$( color ${COLOR} ${COLOR} )"
+done
+
+print-step "palette test"
+for VALUE in $( jq -r '.levels[] | .value' ~/_git/cde-tools/_data/palette-test.json ); do
+    print-info "$( colored-value test $VALUE )"
+done
+print-info "$( colored-value test 0 )"
+
+print-step "palette queue"
+for VALUE in $( jq -r '.levels[] | .value' ~/_git/cde-tools/_data/palette-queue.json ); do
+    print-info "$( colored-value queue $VALUE )"
+done
+print-info "$( colored-value queue 0 )"
+
+print-new-line

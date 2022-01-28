@@ -1,0 +1,10 @@
+#!/bin/bash
+
+print-question "${1:-"confirm?"} (y/n) "
+read -n 1 -r -s
+if [[ ! $REPLY =~ ^[Yy]$ ]]
+then
+    echo "> no"
+    exit 1
+fi
+echo "> yes"

@@ -1,0 +1,8 @@
+#!/bin/bash
+
+print-step "timestamp-time"
+
+assert-equals "" "" "$( timestamp-time '' )"
+assert-equals "" "" "$( echo '' | timestamp-time )"
+assert-equals "2019-11-22T13:26:23" "13:26:23" "$( timestamp-time '2019-11-22T13:26:23' )"
+assert-equals "2019-11-22T13:26:23" "13:26:23" "$( echo '2019-11-22T13:26:23' | timestamp-time )"

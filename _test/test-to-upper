@@ -1,0 +1,9 @@
+#!/bin/bash
+
+print-step "to-upper"
+
+assert-equals "" "" "$( to-upper '' )"
+assert-equals "abc" "ABC" "$( to-upper 'abc' )"
+assert-equals "aBc" "ABC" "$( to-upper 'aBc' )"
+assert-equals "ABC" "ABC" "$( to-upper 'ABC' )"
+assert-equals "Xx123@xX" "XX123@XX" "$( to-upper 'Xx123@xX' )"

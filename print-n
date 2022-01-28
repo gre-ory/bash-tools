@@ -1,0 +1,6 @@
+#!/bin/bash
+
+NB="${1:-1}"
+SEPARATOR="${2:- }"
+
+awk -v n=$NB -F "$SEPARATOR" '{ if ( n < 0 ) { r=NF+1+n; if ( r > 0 ) { print $r } } else { if ( n < NF +1 ) { print $n } } }'

@@ -1,0 +1,22 @@
+#!/bin/bash
+
+if [[ "$1" == "0" || "$1" == "" ]]; then
+  DATE=$( date +%F )
+elif [[ "$1" =~ ^(\+|\-)[0-9]+$ ]]; then
+  DATE=$( today-plus $( echo $1 | tr -d '+' ) )
+elif [[ "$( echo $1 | egrep '^[0-9]$' )" != "" ]]; then
+  DATE="$( date +'%Y-%m' )-0$1"
+elif [[ "$( echo $1 | egrep '^[0-9]{2}$' )" != "" ]]; then
+  DATE="$( date +'%Y-%m' )-$1"
+elif [[ "$( echo $1 | egrep '^[0-9]{1,2}[\/\-][0-9]{1,2}$' )" != "" ]]; then
+  DATE="$( date +'%Y' )-$( echo $1 | tr '/' '-' )"
+elif [[ "$( echo $1 | egrep '^[0-9]{2}[\/\-][0-9]{1,2}[\/\-][0-9]{1,2}$' )" != "" ]]; then
+  DATE="$( date +'%Y' | cut -c 1-2 )$( echo $1 | tr '/' '-' )"
+elif [[ "$( echo $1 | egrep '^[0-9]{4}[\/\-][0-9]{1,2}[\/\-][0-9]{1,2}$' )" != "" ]]; then
+  DATE="$( echo $1 | tr '/' '-' )"
+else
+  # DATE="$1"
+  DATE="undefined"
+fi
+# >&2 print-debug "[${1}] >>> [${DATE}] >>> [$( date -d"${DATE}" +%F )]"
+echo $( date -d"${DATE}" +%F 2> /dev/null )

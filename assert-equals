@@ -1,0 +1,6 @@
+#!/bin/bash
+if [[ "$2" != "$3" ]]; then
+  print-ko "$1 >>> $2 != $3"
+else
+  print-ok "$1 >>> $2"
+fi

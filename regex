@@ -1,0 +1,11 @@
+#!/bin/bash
+
+REGEX=${1}
+shift
+
+INDEXES=$( echo "$*" | sed -r 's/ +/,/g' )
+if [[ "${INDEXES}" == "" ]]; then
+	INDEXES="0"
+fi
+
+gawk -v values="${INDEXES}" 'BEGIN{ n=split(values,i,","); } match($0,/'"${REGEX}"'/, ary) { res=""; sep=""; for( j=1 ; j<=n ; j++ ) { if ( ary[i[j]] != "" ) { res = res sep ary[i[j]]; sep="," } } print res; }'

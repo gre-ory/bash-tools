@@ -1,0 +1,24 @@
+#!/bin/bash
+
+#
+# colors file
+#
+
+LR=""
+RESET="\e[0m"
+
+COLORS_FILE="$( dirname $( which $0 ) )/_data/colors.json"
+if [[ -e "${COLORS_FILE}" ]]; then
+	if [[ "${1}" != "" ]]; then
+		COLOR=$( jq -r ".[\"$( echo "${1}" | to-lower )\"]" ${COLORS_FILE} )
+		# >&2 print-debug "COLOR: ${COLOR}"
+		if [[ "${COLOR}" != "" && "${COLOR}" != "null" ]]; then
+			echo -n -e "\e${COLOR}${2}${RESET}"
+			exit
+		fi
+	else
+		cat "${COLORS_FILE}" | jq -r 'to_entries[] | .value + .key' | xargs -i echo -e "\e{}${RESET}"
+	fi
+fi
+
+echo -n -e "${RESET}${2}"

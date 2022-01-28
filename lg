@@ -1,0 +1,46 @@
+#!/bin/bash
+
+#
+# options
+#
+
+COLOR="1"
+TEE="0"
+SIMPLIFY="0"
+
+OPTIND=1
+while getopts 'mcts' OPTION; do
+  case "${OPTION}" in
+    m) COLOR="0" ;;
+    c) COLOR="1" ;;
+	s) SIMPLIFY="1" ;;
+	t) TEE="1" ;;
+    *) print-ok "wrong option!" ; exit 1 ;;
+  esac
+done
+shift $((OPTIND-1))
+[ "${1:-}" = "--" ] && shift
+
+#
+# awk file
+#
+
+AWK_FILE="$( dirname $( which $0 ) )/_awk/lg.awk"
+
+#
+# arguments
+#
+
+if [[ "${TEE}" == "0" ]]; then
+	if [[ $# -eq 0 ]]; then
+	  cat "-" | grep -a -v "sends heartbeats" | egrep -a -v "(AHPMW_RPP|STAT AHPMW_KITCOMMON)" | awk -v color=${COLOR} -v simplify=${SIMPLIFY} -f ${AWK_FILE} | less --RAW-CONTROL-CHARS -\# 1
+	else
+	  cat "$@" | grep -a -v "sends heartbeats" | egrep -a -v "(AHPMW_RPP|STAT AHPMW_KITCOMMON)" | awk -v color=${COLOR} -v simplify=${SIMPLIFY} -f ${AWK_FILE} | less --RAW-CONTROL-CHARS -\# 1
+	fi
+else
+	if [[ $# -eq 0 ]]; then
+	  cat "-" | grep -a -v "sends heartbeats" | egrep -a -v "(AHPMW_RPP|STAT AHPMW_KITCOMMON)" | awk -v color=${COLOR} -v simplify=${SIMPLIFY} -f ${AWK_FILE}
+	else
+	  cat "$@" | grep -a -v "sends heartbeats" | egrep -a -v "(AHPMW_RPP|STAT AHPMW_KITCOMMON)" | awk -v color=${COLOR} -v simplify=${SIMPLIFY} -f ${AWK_FILE}
+	fi
+fi

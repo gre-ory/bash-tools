@@ -1,0 +1,3 @@
+#!/bin/bash
+
+regex '"startDate":"([^"]*)".*"endDate":"([^"]*)"' 1 2

@@ -1,0 +1,6 @@
+#!/bin/bash
+if [[ $# -lt 2 ]]; then
+  print-error "missing arguments!"
+  exit 1
+fi
+awk -v from="$1" -v to="$2" -f $( dirname $( which $0 ) )/_awk/extract-lines.awk 

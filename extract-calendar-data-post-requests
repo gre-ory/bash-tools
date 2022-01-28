@@ -1,0 +1,48 @@
+#!/bin/bash
+
+#
+# args
+#
+
+source extract-args $* << EOF
+{
+    "description": [
+      "Extract shopping calendar data requests from <stdin>",
+      " ",
+      "Usage:",
+		  " - cat <si.log> | extract-calendar-data-post-requests --avail -e <event> -r <rateplan> -n <nb>"
+	],
+    "options": {
+        "avail": { "short": "a", "type": "bool", "description": "avail request" },
+        "price": { "short": "p", "type": "bool", "description": "price request" },
+        "event": { "short": "e", "target": "EVENT_ID", "type": "string", "description": "event id" },
+        "nb": { "short": "n", "target": "NB_REQUEST", "description": "maximum number of request" },
+        "rateplan": { "short": "r", "target": "RATEPLAN_CODE", "type": "upper", "description": "rate plan code" },
+        "date": { "short": "d", "type": "date", "description": "date" },
+        "verbose": { "short": "v", "type": "bool", "description": "activate verbose mode" }
+    }
+}
+EOF
+shift ${SHIFT_COUNT}
+
+#
+# awk file
+#
+
+AWK_FILE="$( dirname $( which $0 ) )/_awk/extract-calendar-data-post-requests.awk"
+if [[ ! -e "${AWK_FILE}" ]]; then
+	print-error "missing awk file! ${AWK_FILE}"
+	exit 1
+fi
+
+#
+# execute
+#
+
+if [[ "${AVAIL}" == "1" ]]; then
+  AVAIL_REQUEST="true"
+elif [[ "${PRICE}" == "1" ]]; then
+  AVAIL_REQUEST="false"
+fi
+
+gawk -v a="${AVAIL_REQUEST}" -v e="${EVENT_ID}" -v n="${NB_REQUEST}" -v r="${RATEPLAN_CODE}" -v d="${DATE}" -v v="${VERBOSE}" -f ${AWK_FILE}

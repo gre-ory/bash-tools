@@ -1,0 +1,12 @@
+#!/bin/bash
+
+print-step "decode-julian-date"
+
+assert-equals "" "" "$( decode-julian-date )"
+assert-equals "2440587" "1969-12-31" "$( decode-julian-date 2440587 )"
+assert-equals "2440588" "1970-01-01" "$( decode-julian-date 2440588 )"
+assert-equals "2440589" "1970-01-02" "$( decode-julian-date 2440589 )"
+assert-equals "2458213" "2018-04-04" "$( decode-julian-date 2458213 )"
+assert-equals "2458214" "2018-04-05" "$( decode-julian-date 2458214 )"
+assert-equals "2458324" "2018-07-24" "$( decode-julian-date 2458324 )"
+

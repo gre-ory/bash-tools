@@ -1,0 +1,6 @@
+#!/bin/bash
+if [[ $# -gt 0 ]]; then
+  echo $1 | to-lower | sed 's/[^ _-]*/\u&/g'
+else
+  to-lower | sed 's/[^ _-]*/\u&/g'
+fi

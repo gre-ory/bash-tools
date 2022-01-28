@@ -1,0 +1,10 @@
+#!/bin/bash
+if [[ $# -gt 0 ]]; then
+  if [[ -e $1 ]]; then
+    cat $1 | wc -l | awk '{ print $1 }'
+  else
+    echo "0"
+  fi
+else
+  wc -l | awk '{ print $1 }'
+fi

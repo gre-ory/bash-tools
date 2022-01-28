@@ -1,0 +1,25 @@
+#!/bin/bash
+
+VERBOSE="0"
+SORT="0"
+TOP="0"
+
+OPTIND=1
+while getopts 'st:v' OPTION; do
+  case "${OPTION}" in
+	s) SORT="1" ;;
+    t) TOP="$OPTARG" ;;
+    v) VERBOSE="1" ;;
+    *) print-ok "wrong option!" ; exit 1 ;;
+  esac
+done
+shift $((OPTIND-1))
+[ "${1:-}" = "--" ] && shift
+
+if [[ "${SORT}" == "1" ]]; then
+	sort | uniq -c | sort -r -n
+elif [[ "${TOP}" -gt 0 ]]; then
+	sort | uniq -c | sort -r -n | head -n ${TOP}
+else
+	sort | uniq -c
+fi 

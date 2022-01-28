@@ -1,0 +1,22 @@
+{
+	"cyan-light": "[38;5;159m",
+	"cyan": "[38;5;51m",
+	"blue-light": "[38;5;117m",
+	"blue": "[1;34m",
+	"blue-dark": "[38;5;26m",
+	"green-light": "[38;5;85m",
+	"green": "[38;5;40m",
+	"green-dark": "[38;5;28m",
+	"yellow-light": "[38;5;228m",
+	"yellow": "[38;5;226m",
+	"orange-light": "[38;5;215m",
+	"orange": "[38;5;208m",
+	"red": "[38;5;196m",
+	"red-dark": "[38;5;124m",
+	"pink": "[1;35m",
+	"purple": "[38;5;129m",
+	"purple-dark": "[38;5;90m",
+	"gray-light": "[38;5;249m",
+	"gray": "[38;5;243m",
+	"gray-dark": "[38;5;238m"
+}

@@ -1,0 +1,9 @@
+#!/bin/bash
+
+print-step "capitalize"
+
+assert-equals "" "" "$( capitalize '' )"
+assert-equals "abc" "Abc" "$( capitalize 'abc' )"
+assert-equals "aBc" "Abc" "$( capitalize 'aBc' )"
+assert-equals "ABC" "Abc" "$( capitalize 'ABC' )"
+assert-equals "Xx123@xX" "Xx123@xx" "$( capitalize 'Xx123@xX' )"

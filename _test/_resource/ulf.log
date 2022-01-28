@@ -1,0 +1,35 @@
+[2019/12/11 09:15:12.657749 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <org.apache.cxf.interceptor.LoggingInInterceptor#0 TID#370> Inbound Message
+----------------------------
+ID: 24836
+Address: http://hcr-cde-services-deployment-12-cf6n6:8080/HCR-CDE/rs/v1/hotel/internal/offers/changes/notifications/inventory
+Encoding: ISO-8859-1
+Http-Method: POST
+Content-Type: application/json
+Headers: {ama-api-version=[1], ama-internal-carf=[000100NAGSVKH2], ama-internal-client-conv-id=[00QG9APPWS0001], ama-internal-dcx=[<DCC VERS="1.0"><MW><UKEY VAL="3CIX24EYFXRMF#O2O$B$NN6S1" TRXNB="1-2-2" PAR="MH94AG5YISQQ01QL0LPQ1QMOG0"/><SAP NAME="1ASIXAHPADM"/></MW></DCC>], ama-internal-message-controlling-agency=[1A], ama-internal-message-type=[RPWREQ], ama-internal-message-version=[14.1], ama-internal-protocol=[HTTP], ama-internal-rest-service=[hotel/internal/offers/changes/notifications/inventory], ama-internal-rscv=[], ama-internal-sap=[1ASIUAHP], ama-internal-session-protocol=[IEDI], ama-internal-unb=[UNB+IATB:1+1ASI+1ASIUAHP+191211:0915+00QG9APPWS0001+++O'], Content-Length=[274], content-type=[application/json], host=[hcr-cde-services-deployment-12-cf6n6:8080]}
+Payload: {"channel":"noChannel","conversationId":"00MHI1PDHL","version":"1.0","agent":"noAgent","startDate":"2019-12-20","endDate":"2019-12-20","events":[{"action":"Update","objectAfter":{"code":"02","chainCode":"IHG","brandCode":"IN","propertyCode":"LAXFS"},"type":"ProductClass"}]}
+--------------------------------------]
+[2019/12/11 09:15:12.658438 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.middleware.stats.ThreadCpuTimeHelper#0 TID#370> System time: 107726723]
+[2019/12/11 09:15:12.660283 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.middleware.securitycontext.DcxAdapterImpl#0 TID#370> DCX-SEC is empty]
+[2019/12/11 09:15:12.660959 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.api.rs.InventoryNotificationResource#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2] inventory-notification]
+[2019/12/11 09:15:12.661005 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.api.util.VersionUtils#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2] v1 - 1.0 >>> supported version!]
+[2019/12/11 09:15:12.661489 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.api.adapter.InventoryNotificationAdapter#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2] inventory period extended from 00MHI1PDHL to {}]
+[2019/12/11 09:15:12.661534 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.api.adapter.InventoryNotificationAdapter#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2] conversation id: 00MHI1PDHL]
+[2019/12/11 09:15:12.661600 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.common.util.CdeUtils#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2] [generate] prefix: INV, podId: 56, internalId: 83671 >>> id: INV-0K-0RJ7]
+[2019/12/11 09:15:12.661649 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.service.EventLoggerService#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2]       INV-0K-0RJ7 |    IHG-LAXFS | notif-inventory |        new | ]
+[2019/12/11 09:15:12.662161 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.service.EventLoggerService#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2]       INV-0K-0RJ7 |    IHG-LAXFS | notif-inventory | processing | produce on MGT.cde.raw.event queue with key IHG-LAXFS]
+[2019/12/11 09:15:12.662190 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.service.kafka.RawChangeEventKafkaService#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2]  ******************** produce on MGT.cde.raw.event ******************** 
+ {"version":1,"type":"raw-change-event","cxt":{"id":"INV-0K-0RJ7","lvl":"IHG-LAXFS","modes":[2,1,3],"corrs":["00MHI1PDHL"]},"data":{"start":18240,"dates":"/wc=","end":18250,"types":[1]}} ]
+[2019/12/11 09:15:12.662841 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <org.apache.cxf.interceptor.LoggingOutInterceptor#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2] Outbound Message
+---------------------------
+ID: 24836
+Response-Code: 200
+Content-Type: application/json
+Headers: {Ama-Change-Event-Id=[INV-0K-0RJ7], Ama-Correlation-Id=[00MHI1PDHL], Content-Type=[application/json], ama-internal-carf=[000100NAGSVKH2], ama-internal-dcx=[<DCC VERS="1.0"><MW><UKEY VAL="3CIX24EYFXRMF#O2O$B$NN6S1" TRXNB="1-2-2" PAR="MH94AG5YISQQ01QL0LPQ1QMOG0"/><SAP NAME="1ASIXAHPADM"/></MW></DCC>], Date=[Wed, 11 Dec 2019 09:15:12 GMT]}
+Payload: {
+  "data" : {
+    "success" : true
+  }
+}
+--------------------------------------]
+[2019/12/11 09:15:12.663064 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 APP INFO <com.amadeus.middleware.stats.ThreadCpuTimeHelper#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2] System time: 112301533]
+[2019/12/11 09:15:12.663128 hcr-cde-services-deployment-12-cf6n6 CDE_AHP#0-514 MDW STAT <com.amadeus.middleware.stats.MdwStatsSender#0 TID#370> [PFX: 00QG9APPWS0001:3CIX24EYFXRMF#O2O$B$NN6S1:1-2-2] Perf: RPWREQ_14_1_1A 1 4 0 0 274 41]

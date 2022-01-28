@@ -1,0 +1,11 @@
+#!/bin/bash
+
+VALUE=${1:-0}
+TOTAL=${2:-0}
+PRECISION=${3:-0}
+
+if [[ "$( echo "${TOTAL} > 0" | bc )" == "1" ]]; then
+	echo $( echo " scale=${PRECISION} ; ( ${VALUE} * 100 ) / ${TOTAL} " | bc )
+else
+	echo "-"
+fi

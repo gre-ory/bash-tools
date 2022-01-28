@@ -1,0 +1,34 @@
+#!/bin/bash
+
+if [[ "${1}" == "-h" || "${1}" == "--help"  ]]; then
+    echo ""
+    echo -e " ~> $( basename $0 ) -u <unit> <size>"
+    echo ""
+    exit 0
+fi
+
+
+unit="o"
+if [[ "${1}" == "-u" ]]; then
+    unit=$( to-lower "${2:-o}" )
+    shift
+    shift
+fi
+
+size=${1:-0}
+sign=""
+if [[ ${size} -lt 0 ]]; then
+    sign="-"
+    size=$(( -${size} ))
+fi
+
+if [[ "${size}" -gt 100000000 ]]; then
+    echo "$( echo "scale=1 ; ( ${size} - ( ${size} % 100000000 ) + 50000000 ) / 1000000000" | bc ) G${unit}"
+elif [[ "${size}" -gt 100000 ]]; then    
+    echo "$( echo "scale=1 ; ( ${size} - ( ${size} % 100000 ) + 50000 ) / 1000000" | bc ) M${unit}"
+elif [[ "${size}" -gt 100 ]]; then
+    echo "$( echo "scale=1 ; ( ${size} - ( ${size} % 100 ) + 50 ) / 1000" | bc ) K${unit}"
+else
+    echo "${size} ${unit}"
+fi
+

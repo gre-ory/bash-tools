@@ -1,0 +1,316 @@
+#!/bin/bash
+
+#
+# helpers
+#
+
+LINE='.................................'
+
+function print_usage() {
+
+    print-step "${1}"
+
+    IFS=$'\n'
+    for DESCRIPTION in $( cat ${FLAT_DESCRIPTION_FILE} | egrep '^description\|' | sed 's/^description|//' ); do
+        print-info "${DESCRIPTION}"
+    done
+    IFS=$' \t\n'
+
+    print-new-line
+    print-sub-step "options"
+
+    IFS=$'\n'
+    for FLAT_OPTION_DEFINITION in $( cat ${FLAT_DESCRIPTION_FILE} | egrep '^option\|' ); do
+
+        OPTION_LONG=$( echo ${FLAT_OPTION_DEFINITION} | print-3 '|' )
+        OPTION_SHORT=$( echo ${FLAT_OPTION_DEFINITION} | print-4 '|' )
+        OPTION_MANDATORY=$( echo ${FLAT_OPTION_DEFINITION} | print-7 '|' )
+        OPTION_DEFAULT=$( echo ${FLAT_OPTION_DEFINITION} | print-8 '|' )
+        OPTION_DESCRIPTION=$( echo ${FLAT_OPTION_DEFINITION} | print-9 '|' )
+
+        if [[ "${OPTION_SHORT}" != "" ]]; then
+            COLUMN="${OPTION_SHORT} | ${OPTION_LONG}"
+        else
+            COLUMN="     ${OPTION_LONG}"
+        fi
+
+        OUTPUT=$( printf '%s %s' "$( color blue-light ${COLUMN} )" "${LINE:${#COLUMN}}" )
+        if [[ "${OPTION_MANDATORY}" == "true" ]]; then
+            OUTPUT="${OUTPUT}$( color red "*" )${OPTION_DESCRIPTION}"
+        else
+            OUTPUT="${OUTPUT} ${OPTION_DESCRIPTION}"
+        fi
+        if [[ "${OPTION_DEFAULT}" != "" ]]; then
+            OUTPUT="${OUTPUT}$( color gray " ( default = ${OPTION_DEFAULT} )" )"
+        fi
+        print-info "${OUTPUT}"
+
+    done
+
+    COLUMN="-h | --help"
+    OUTPUT=$( printf '%s %s ' "$( color blue-light ${COLUMN} )" "${LINE:${#COLUMN}}" )
+    OUTPUT="${OUTPUT}print this help"
+    print-info "${OUTPUT}"
+
+    IFS=$' \t\n'
+
+    NB_ARG=$( cat ${FLAT_DESCRIPTION_FILE} | egrep '^arg\|' | nb-line )
+    if [[ "${NB_ARG}" -gt 0 ]]; then
+
+        print-new-line
+        print-sub-step "arguments"
+
+        IFS=$'\n'
+        for FLAT_ARG_DEFINITION in $( cat ${FLAT_DESCRIPTION_FILE} | egrep '^arg\|' ); do
+
+            ARG_NUMBER=$( echo ${FLAT_ARG_DEFINITION} | print-2 '|' )
+            ARG_MANDATORY=$( echo ${FLAT_ARG_DEFINITION} | print-5 '|' )
+            ARG_DEFAULT=$( echo ${FLAT_ARG_DEFINITION} | print-6 '|' )
+            ARG_DESCRIPTION=$( echo ${FLAT_ARG_DEFINITION} | print-7 '|' )
+
+            COLUMN="arg #${ARG_NUMBER}"
+
+            OUTPUT=$( printf '%s %s' "$( color blue-light ${COLUMN} )" "${LINE:${#COLUMN}}" )
+            if [[ "${ARG_MANDATORY}" == "true" ]]; then
+                OUTPUT="${OUTPUT}$( color red "*" )${ARG_DESCRIPTION}"
+            else
+                OUTPUT="${OUTPUT} ${ARG_DESCRIPTION}"
+            fi
+            if [[ "${ARG_DEFAULT}" != "" ]]; then
+                OUTPUT="${OUTPUT}$( color gray " ( default = ${ARG_DEFAULT} )" )"
+            fi
+            print-info "${OUTPUT}"
+
+        done
+        IFS=$' \t\n'
+        
+    fi
+
+    echo ""
+}
+
+function option_shift() {
+    # >&2 print-debug " >>> ${1}"
+    if [[ "${1}" == "bool" ]]; then
+        echo 1
+    else 
+        echo 2
+    fi
+}
+
+function option_value() {
+    # >&2 print-debug " >>> ${1}"
+    if [[ "${1}" == "bool" ]]; then
+        echo 1
+    else         
+        echo $( decode_value "${1}" "${2}" )
+    fi
+}
+
+function arg_value() {
+    #>&2 print-debug " >>> ${1}"
+    echo $( decode_value "${1}" "${2}" )
+}
+
+function decode_value() {
+    #>&2 print-debug " >>> ${1} >>> ${2}"
+    if [[ "${1}" == "bool" ]]; then
+        if [[ "$( to-lower ${2} )" == "true" || "${2}" == "1" ]]; then
+            echo 1
+        else
+            echo 0
+        fi
+    else 
+        if [[ "${1}" == "upper" ]]; then
+            echo "${2}" | to-upper
+        elif [[ "${1}" == "lower" ]]; then
+            echo "${2}" | to-lower
+        elif [[ "${1}" == "date" && "${2}" != "" ]]; then
+            echo $( extract-date "${2}" )
+        else
+            echo "${2}"
+        fi
+    fi
+}
+
+#
+# extract options & args definition
+#
+
+JSON_DESCRIPTION_FILE=$( mktemp )
+cat "-" > ${JSON_DESCRIPTION_FILE}
+
+FLAT_DESCRIPTION_FILE=$( mktemp )
+touch ${FLAT_DESCRIPTION_FILE}
+
+cat ${JSON_DESCRIPTION_FILE} | jq -r '.description // [] | .[] | [ "description" , . ] | join( "|" )' >> ${FLAT_DESCRIPTION_FILE}
+
+# option | key | long | short | target | type | mandatory | default | description
+
+cat ${JSON_DESCRIPTION_FILE} | jq -r '.options // {} | to_entries[] | [ "option" , ( .key ) , ( "--" + .key ) , ( if .value.short? then "-"+.value.short else "" end ) , ( .value.target // .key | gsub( "-" ; "_" ) | ascii_upcase ) , ( .value.type // "str" ) , ( .value.mandatory // false ) , ( if ( .value.mandatory // false ) then "" else ( .value.default // ( if ( ( .value.type // "str" ) == "bool" ) then "0" else "" end ) ) end ) , ( .value.description // "" ) ] | join( "|" )' >> ${FLAT_DESCRIPTION_FILE}
+
+# arg | number | target | type | mandatory | default | description 
+
+cat ${JSON_DESCRIPTION_FILE} | jq -r '.args // [] | to_entries[] | [ "arg" ,  ( .key + 1 ) , ( .value.target // ( "ARG_" + .key ) | gsub( "-" ; "_" ) | ascii_upcase ) , ( .value.type // "str" ) , ( .value.mandatory // false ) , ( if ( .value.mandatory // false ) then "" else ( .value.default // ( if ( ( .value.type // "str" ) == "bool" ) then "0" else "" end ) ) end ) , ( .value.description // "" ) ] | join( "|" )' >> ${FLAT_DESCRIPTION_FILE}
+
+#
+# set default
+#
+
+# >&2 cat ${FLAT_DESCRIPTION_FILE}
+
+IFS=$'\n'
+for FLAT_OPTION_DEFINITION in $( cat ${FLAT_DESCRIPTION_FILE} | egrep '^option\|' ); do
+    #>&2 print-debug "FLAT_OPTION_DEFINITION=${FLAT_OPTION_DEFINITION}"
+
+    OPTION_TARGET=$( echo ${FLAT_OPTION_DEFINITION} | print-5 '|' )
+    OPTION_DEFAULT=$( echo ${FLAT_OPTION_DEFINITION} | print-8 '|' )
+
+    #>&2 print-debug "declare ${OPTION_TARGET}=${OPTION_DEFAULT}"
+    declare ${OPTION_TARGET}=${OPTION_DEFAULT}
+done
+IFS=$' \t\n'
+
+IFS=$'\n'
+for FLAT_ARG_DEFINITION in $( cat ${FLAT_DESCRIPTION_FILE} | egrep '^arg\|' ); do
+    #>&2 print-debug "FLAT_ARG_DEFINITION=${FLAT_ARG_DEFINITION}"
+
+    ARG_TARGET=$( echo ${FLAT_ARG_DEFINITION} | print-3 '|' )
+    ARG_DEFAULT=$( echo ${FLAT_ARG_DEFINITION} | print-6 '|' )
+    
+    #>&2 print-debug "declare ${ARG_TARGET}=${ARG_DEFAULT}"
+    declare ${ARG_TARGET}=${ARG_DEFAULT}
+done
+IFS=$' \t\n'
+
+#
+# extract options
+#
+
+SHIFT_COUNT=0
+OPTION_COUNT=0
+while [[ "${1}" != "" ]]; do
+    #>&2 print-debug "option: ${1}"
+
+    if [[ "${1}" == "--" ]]; then
+        #>&2 print-debug " >>> stop-options"
+        (( SHIFT_COUNT = ${SHIFT_COUNT} + 1 ))
+        shift
+        break;
+    fi
+
+    if [[ "${1}" == "-h" || "${1}" == "--help" ]]; then
+        (( SHIFT_COUNT = ${SHIFT_COUNT} + 1 ))
+        print_usage "$( basename $0 )"
+        exit 1
+    fi
+
+    if [[ "${1}" != -* ]]; then
+        #>&2 print-debug " >>> stop-options >>> start args"
+        break;
+    fi
+
+    FLAT_OPTION_DEFINITION=$( cat ${FLAT_DESCRIPTION_FILE} | egrep '^option\|' | grep "|${1}|" )
+    # >&2 print-debug "FLAT_OPTION_DEFINITION=${FLAT_OPTION_DEFINITION}"
+
+    if [[ "${FLAT_OPTION_DEFINITION}" == "" ]]; then
+        print-new-line
+        print-ko "wrong option ${1}"
+        print_usage "$( basename $0 )"
+        exit 1
+    fi
+
+    OPTION_TARGET=$( echo ${FLAT_OPTION_DEFINITION} | print-5 '|' )
+    OPTION_TYPE=$( echo ${FLAT_OPTION_DEFINITION} | print-6 '|' )
+    OPTION_VALUE=$( option_value "${OPTION_TYPE}" "${2}" )
+    OPTION_SHIFT=$( option_shift "${OPTION_TYPE}" )
+
+    if [[ "${OPTION_VALUE}" == "" ]]; then
+        print-new-line
+        print-ko "missing value for option ${1}"
+        print_usage "$( basename $0 )"
+        exit 1
+    fi
+
+    #>&2 print-debug "declare ${OPTION_TARGET}=${OPTION_VALUE}"
+    declare ${OPTION_TARGET}=${OPTION_VALUE}
+
+    #>&2 print-debug "shift ${OPTION_SHIFT}"
+    shift ${OPTION_SHIFT}
+
+    (( OPTION_COUNT = ${OPTION_COUNT} + ${OPTION_SHIFT} ))
+
+done
+
+#>&2 print-debug "declare OPTION_COUNT=${OPTION_COUNT}"
+declare OPTION_COUNT=${OPTION_COUNT}
+
+#
+# check mandatory options
+#
+
+IFS=$'\n'
+for FLAT_OPTION_DEFINITION in $( cat ${FLAT_DESCRIPTION_FILE} | egrep '^option\|' ); do
+    #>&2 print-debug "FLAT_OPTION_DEFINITION=${FLAT_OPTION_DEFINITION}"
+
+    OPTION_MANDATORY=$( echo ${FLAT_OPTION_DEFINITION} | print-7 '|' )
+    if [[ "${OPTION_MANDATORY}" == "true" ]]; then
+
+        OPTION_TARGET=$( echo ${FLAT_OPTION_DEFINITION} | print-5 '|' )
+        #>&2 print-debug "option ${OPTION_TARGET} >>> ${OPTION_TARGET} >>> '${!OPTION_TARGET}'"
+
+        if [[ "${!OPTION_TARGET}" == "" ]]; then
+
+            OPTION_KEY=$( echo ${FLAT_OPTION_DEFINITION} | print-2 '|' )
+
+            print-new-line
+            print-ko "missing mandatory option ${OPTION_KEY}"
+            print_usage "$( basename $0 )"
+            exit 1
+        fi
+    fi
+done
+IFS=$' \t\n'
+
+#
+# args
+#
+
+IFS=$'\n'
+ARG_COUNT=0
+for FLAT_ARG_DEFINITION in $( cat ${FLAT_DESCRIPTION_FILE} | egrep '^arg\|' ); do
+    #>&2 print-debug "FLAT_ARG_DEFINITION=${FLAT_ARG_DEFINITION}"
+
+    ARG_TARGET=$( echo ${FLAT_ARG_DEFINITION} | print-3 '|' )
+    ARG_TYPE=$( echo ${FLAT_ARG_DEFINITION} | print-4 '|' )
+    ARG_MANDATORY=$( echo ${FLAT_ARG_DEFINITION} | print-5 '|' )
+    ARG_VALUE=$( arg_value "${ARG_TYPE}" "${1}" )
+
+    if [[ "${ARG_VALUE}" == "" && "${ARG_MANDATORY}" == "true" ]]; then
+
+        ARG_NUMBER=$( echo ${FLAT_ARG_DEFINITION} | print-2 '|' )
+        ARG_DESCRIPTION=$( echo ${FLAT_ARG_DEFINITION} | print-7 '|' )
+
+        print-new-line
+        print-ko "missing mandatory arg #${ARG_NUMBER} - ${ARG_DESCRIPTION}"
+        print_usage "$( basename $0 )"
+        exit 1
+    fi
+
+    #>&2 print-debug "declare ${ARG_TARGET}=${ARG_VALUE}"
+    declare ${ARG_TARGET}=${ARG_VALUE}
+
+    (( ARG_COUNT = ${ARG_COUNT} + 1 ))
+
+    shift
+
+done
+IFS=$' \t\n'
+
+#>&2 print-debug "declare ARG_COUNT=${ARG_COUNT}"
+declare ARG_COUNT=${ARG_COUNT}
+
+(( SHIFT_COUNT = ${SHIFT_COUNT} + ${OPTION_COUNT} + ${ARG_COUNT} ))
+
+#>&2 print-debug "declare SHIFT_COUNT=${SHIFT_COUNT}"
+declare SHIFT_COUNT=${SHIFT_COUNT}

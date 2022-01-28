@@ -1,0 +1,3 @@
+#!/bin/bash
+
+regex '"endDate":"([^"]*)"' 1

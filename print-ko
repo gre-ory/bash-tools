@@ -1,0 +1,3 @@
+#!/bin/bash
+
+echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" [ "$( color red "KO" )" ] $1 "

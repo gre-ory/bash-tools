@@ -1,0 +1,10 @@
+#!/bin/bash
+
+TMP=$( mktemp )
+cat "-" > ${TMP}
+
+for i in $( seq 1 ${1:-1} ); do
+    cat ${TMP}
+done
+
+rm -f ${TMP}

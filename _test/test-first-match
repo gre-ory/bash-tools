@@ -1,0 +1,10 @@
+#!/bin/bash
+
+RESOURCE="$( dirname $( which $0 ) )/_resource/match.txt" 
+
+print-step "first-match"
+
+assert-equals "toto" "toto 01" "$( cat $RESOURCE | first-match 'toto' )"
+assert-equals "titi" "titi toto 02" "$( cat $RESOURCE | first-match 'titi' )"
+assert-equals "line for toto" "1" "$( cat $RESOURCE | first-match -n 'toto' )"
+assert-equals "line for titi" "2" "$( cat $RESOURCE | first-match -n 'titi' )"

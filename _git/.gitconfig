@@ -1,0 +1,18 @@
+[include]
+    path = /remote/users/gvaligiani/_git/hrp_tools/share/gitconfig.hrp
+
+[user]
+	name = Gregory VALIGIANI
+	email = gregory.valigiani@amadeus.com
+
+[color]
+	ui = auto
+
+[color]
+	decorate = short
+
+[credential]
+	helper = store
+    
+[push]
+	default = simple

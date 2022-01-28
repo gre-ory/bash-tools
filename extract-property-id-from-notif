@@ -1,0 +1,9 @@
+#!/bin/bash
+
+AWK_FILE="$( dirname $( which $0 ) )/_awk/extract-property-id-from-notif.awk"
+
+#
+# execute
+#
+
+gawk -f ${AWK_FILE} | sort | uniq

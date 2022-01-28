@@ -1,0 +1,118 @@
+#!/bin/bash
+
+#
+# args
+#
+
+source extract-args $* << EOF
+{
+    "description": [
+        "manage local p-account password",
+		" ",
+		"Remark:",
+		" - your p-user password will be stored inside a read-only file ( ~/.mucpwd )",
+		" ",
+		"Usage:",
+		"~> p-user -u"
+    ],
+    "options": {
+        "password": { "short": "p", "target": "DISPLAY_PASSWORD", "type": "bool", "description": "display p-user password" },
+        "update": { "short": "u", "target": "UPDATE_PASSWORD", "type": "bool", "description": "update p-user password" },
+        "delete": { "short": "d", "target": "DELETE_PASSWORD", "type": "bool", "description": "delete p-user password" },
+        "base64": { "target": "COMPUTE_BASE64_AUTH", "type": "bool", "description": "compute base64 auth" },
+        "verbose": { "short": "v", "type": "bool", "description": "activate verbose mode" }
+    }
+}
+EOF
+shift ${SHIFT_COUNT}
+
+#
+# password file
+#
+
+PWD_FILE="${HOME}/.mucpwd"
+
+#
+# delete if explicitly requested
+#
+
+if [[ "${UPDATE_PASSWORD}" == "1" || "${DELETE_PASSWORD}" == "1" ]]; then
+    [[ "${VERBOSE}" == "1" ]] && >&2 print-debug "delete password file"
+    rm -f ${PWD_FILE}
+    if [[ "${DELETE_PASSWORD}" == "1" ]]; then
+        exit 0
+    fi
+fi
+
+#
+# check password file
+#
+
+if [[ -e ${PWD_FILE} ]]; then
+
+    if [[ "$( ls -l ${PWD_FILE} | print-1 )" != "-r--------" ]]; then
+
+        [[ "${VERBOSE}" == "1" ]] && >&2 print-debug "remove password file since not in read-only mode!"
+        rm -f ${PWD_FILE}
+
+    elif [[ "$( cat ${PWD_FILE} | head -n 1 | print-2 )" == "" ]]; then
+
+        [[ "${VERBOSE}" == "1" ]] && >&2 print-debug "remove password file since it is empty!"
+        rm -f ${PWD_FILE}
+
+    fi
+
+fi
+
+#
+# prompt for password if missing
+#
+
+if [[ ! -e ${PWD_FILE} ]]; then
+    DEFAULT_USER=$( echo ${P_USER:-$( echo "p${USER}" | cut -c1-8 )} )
+    >&2 echo -n "Please enter your p-user ( keep empty for '${DEFAULT_USER}' ): ";
+    read USER;
+    if [[ "${USER}" == "" ]]; then
+        USER=${DEFAULT_USER}
+    fi
+    >&2 echo -n "Please enter password for '${USER}': ";
+    read -s PASSWORD;
+    >&2 echo ""
+    if [[ "${PASSWORD}" == "" ]]; then
+        print-ko "missing password!"
+        exit 1
+    fi
+    touch ${PWD_FILE}
+    echo "${USER} ${PASSWORD}" > ${PWD_FILE}
+    chmod 400 ${PWD_FILE}
+fi
+
+#
+# display password
+#
+
+if [[ "${DISPLAY_PASSWORD}" == "1" ]]; then
+    [[ "${VERBOSE}" == "1" ]] && >&2 print-debug "display p-user password"
+    echo "$( cat ${PWD_FILE} | head -n 1 | print-2 )"
+    exit 0
+fi
+
+#
+# compute base64 auth
+#
+
+if [[ "${COMPUTE_BASE64_AUTH}" == "1" ]]; then
+    [[ "${VERBOSE}" == "1" ]] && >&2 print-debug "compute base64 auth"
+    U=$( cat ${PWD_FILE} | head -n 1 | print-1 )
+    P=$( cat ${PWD_FILE} | head -n 1 | print-2 )
+    echo "$( echo -n "${U}:${P}" | base64 )"
+    exit 0
+fi
+
+if [[ "${UPDATE_PASSWORD}" == "1" ]]; then
+    print-ok "password has been updated for $( cat ${PWD_FILE} | head -n 1 | print-1 )"
+    exit 0
+fi
+
+[[ "${VERBOSE}" == "1" ]] && >&2 print-debug "display p-user"
+echo "$( cat ${PWD_FILE} | head -n 1 | print-1 )"

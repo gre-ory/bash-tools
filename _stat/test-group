@@ -1,0 +1,42 @@
+#!/bin/bash
+
+INPUT=$1
+OUTPUT="$1-stats.csv"
+GROUP=$( mktemp )
+STAT_IN=$( mktemp )
+STAT_OUT=$( mktemp )
+STAT_GAIN=$( mktemp )
+
+rm -f ${OUTPUT}
+touch ${OUTPUT}
+
+echo -n "second" >> ${OUTPUT} 
+echo -n "," >> ${OUTPUT}
+echo -n "in-min,in-avg,in-50,in-75,in-90,in-max" >> ${OUTPUT}
+echo -n "," >> ${OUTPUT}
+echo -n "out-min,out-avg,out-50,out-75,out-90,out-max" >> ${OUTPUT}
+echo -n "," >> ${OUTPUT}
+echo -n "gain-min,gain-avg,gain-50,gain-75,gain-90,gain-max" >> ${OUTPUT}
+echo "" >> ${OUTPUT}
+
+for i in $( seq 1 60 ); do
+
+  print-info "nb_second: $i"
+  rm -f ${GROUP} ${STAT_IN} ${STAT_OUT} ${STAT_GAIN}
+  cat ${INPUT} | $( dirname $( which $0 ) )/count-by-group-of $i > ${GROUP}
+  cat ${GROUP} | print-2 | stats > ${STAT_IN}
+  cat ${GROUP} | print-3 | stats > ${STAT_OUT}
+  cat ${GROUP} | print-4 | stats > ${STAT_GAIN}
+  
+  echo -n $i >> ${OUTPUT} 
+  echo -n "," >> ${OUTPUT}
+  echo -n $( cat ${STAT_IN} | jq -r '[.min,.avg,.percentile["50"],.percentile["75"],.percentile["90"],.max]|join(",")' ) >> ${OUTPUT}
+  echo -n "," >> ${OUTPUT}
+  echo -n $( cat ${STAT_OUT} | jq -r '[.min,.avg,.percentile["50"],.percentile["75"],.percentile["90"],.max]|join(",")' ) >> ${OUTPUT}
+  echo -n "," >> ${OUTPUT}
+  echo -n $( cat ${STAT_GAIN} | jq -r '[.min,.avg,.percentile["50"],.percentile["75"],.percentile["90"],.max]|join(",")' ) >> ${OUTPUT}
+  echo "" >> ${OUTPUT}
+  
+done
+
+rm -f ${GROUP} ${STAT_IN} ${STAT_OUT} ${STAT_GAIN} 

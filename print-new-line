@@ -1,0 +1,4 @@
+#!/bin/bash
+if [[ "${__INCLUDED__}" != "1" ]]; then
+	echo -e ""
+fi

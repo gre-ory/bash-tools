@@ -1,0 +1,9 @@
+#!/bin/bash
+
+RESOURCE="$( dirname $( which $0 ) )/_resource/json.txt"
+
+print-step "json-stats"
+
+assert-equals ".Root.t" "| nb = 10 | avg = 58 | min = 21 | 50% = 53 | 75% = 80 | 90% = 91 | max = 103 |" "$( cat $RESOURCE | json-stats '.total' )"
+assert-equals ".d.ReqRP" "| nb = 10 | avg = 5 | min = 4 | 50% = 5 | 75% = 6 | 90% = 6 | max = 11 |" "$( cat $RESOURCE | json-stats '.self' )"
+assert-equals ".d.DateRange" "| nb = 10 | avg = 19 | min = 14 | 50% = 16 | 75% = 24 | 90% = 27 | max = 28 |" "$( cat $RESOURCE | json-stats '.steps[0].total' )"

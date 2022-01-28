@@ -1,0 +1,9 @@
+#!/bin/bash
+
+print-step "to-lower"
+
+assert-equals "" "" "$( to-lower '' )"
+assert-equals "abc" "abc" "$( to-lower 'abc' )"
+assert-equals "aBc" "abc" "$( to-lower 'aBc' )"
+assert-equals "ABC" "abc" "$( to-lower 'ABC' )"
+assert-equals "Xx123@xX" "xx123@xx" "$( to-lower 'Xx123@xX' )"

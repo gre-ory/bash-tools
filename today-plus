@@ -1,0 +1,3 @@
+#!/bin/bash
+
+date -d "now +${1:-0} days" +'%F'

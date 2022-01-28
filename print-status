@@ -1,0 +1,16 @@
+#!/bin/bash
+
+if [[ ${#2} -ge 4 ]]; then
+    STATUS="$( echo "${2}" | cut -c1-4 )"
+elif [[ ${#2} -ge 3 ]]; then
+    STATUS=" ${2}"
+elif [[ ${#2} -ge 2 ]]; then
+    STATUS=" ${2} "
+elif [[ ${#2} -ge 1 ]]; then
+    STATUS="  ${2} "
+else
+    STATUS="    "
+fi
+
+# >&2 print-debug "${1} >>> ${2} >>> ${#2} >>> ${STATUS}"
+echo -e " $( color blue $( date '+%H:%M:%S' ) ) [$( color "$1" "${STATUS}" )] $3 "

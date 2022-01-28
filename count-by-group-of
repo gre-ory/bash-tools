@@ -1,0 +1,13 @@
+#!/bin/bash
+
+#
+# awk file
+#
+
+AWK_FILE="$( dirname $( which $0 ) )/_awk/count-by-group-of.awk"
+
+#
+# execute
+#
+
+awk -v n=${1:-1} -f ${AWK_FILE}

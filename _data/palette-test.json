@@ -1,0 +1,53 @@
+{
+	"levels": [
+		{
+			"color": "purple-dark",
+			"value": 42
+		},{
+			"color": "purple",
+			"value": 41
+		},{
+			"color": "pink",
+			"value": 40
+		},{
+			"color": "red-dark",
+			"value": 35
+		},{
+			"color": "red",
+			"value": 34
+		},{
+			"color": "orange",
+			"value": 33
+		},{
+			"color": "orange-light",
+			"value": 32
+		},{
+			"color": "yellow",
+			"value": 31
+		},{
+			"color": "yellow-light",
+			"value": 30
+		},{
+			"color": "green-dark",
+			"value": 22
+		},{
+			"color": "green",
+			"value": 21
+		},{
+			"color": "green-light",
+			"value": 20
+		},{
+			"color": "blue-dark",
+			"value": 12
+		},{
+			"color": "blue",
+			"value": 11
+		},{
+			"color": "cyan",
+			"value": 10
+		},{
+			"color": "gray",
+			"value": 1
+		}
+	]
+}

@@ -1,0 +1,24 @@
+#!/bin/bash
+
+IFS=$'\n'
+for LINE in $( cat "-" | grep "trigger resync event on desync" ); do
+
+    CHAIN_CODE=$( echo $LINE | regex '\[CDE:([A-Z0-9]+)' 1 )
+    PROPERTY_CODE=$( echo $LINE | regex '\[CDE:[A-Z0-9]+\-([A-Z0-9]+):' 1 )
+    RATEPLAN_CODE=$( echo $LINE | regex 'trigger resync event on desync ([A-Z0-9]+) ' 1 )
+    PRODUCT_CODE="-"
+    DESYNC_START_DATE=$( echo $LINE | json | jq -r '.start' )
+    DESYNC_END_DATE=$( echo $LINE | json | jq -r '.end' )
+    REPORT_DATE=$( date -d "$( echo $LINE | print-1 . )" +'%d%b%Y' )
+    REPORT_TIME=$( date -d "$( echo $LINE | print-1 . )" +'%H:%M' )  
+
+    # >&2 print-debug " ---------- ${DESYNC_START_DATE} ---------- ${DESYNC_END_DATE} ---------- "
+    DESYNC_DATE="${DESYNC_START_DATE}"
+    while [[ $( nb-day "${DESYNC_DATE}" "${DESYNC_END_DATE}" ) != ""  ]]; do
+        >&2 print-debug "${DESYNC_DATE} ( $( nb-day "${DESYNC_DATE}" "${DESYNC_END_DATE}" ) )"
+        echo "${CHAIN_CODE},${PROPERTY_CODE},${RATEPLAN_CODE},${PRODUCT_CODE},${DESYNC_DATE},${REPORT_DATE},${REPORT_TIME}"
+        DESYNC_DATE=$( date -d "${DESYNC_DATE} + 1 day" +%F )  
+    done
+
+done
+IFS=$' \t\n'

@@ -1,0 +1,7 @@
+#!/bin/bash
+
+LEFT=${1:-0}
+RIGHT=${2:-0}
+PRECISION=${3:-0}
+
+echo $( echo " scale=${PRECISION} ; ( ${LEFT} ) - ${RIGHT} " | bc )

@@ -1,0 +1,16 @@
+#!/bin/bash
+
+OUTPUT_DIR=${1:-$PWD}
+PADDING=${2:-3}
+
+if [[ "${OUTPUT_DIR}" != "" ]]; then
+	cd ${OUTPUT_DIR} > /dev/null
+fi
+
+LAST_INDEX=$( ( echo '0' ; ls | regex '^0*([1-9][0-9]*)_' 1 ) | sort -r -n | head -n 1 )
+(( NEXT_INDEX = LAST_INDEX + 1 ))
+printf "%0${PADDING}d\n" ${NEXT_INDEX}
+
+if [[ "${OUTPUT_DIR}" != "" ]]; then
+	cd - > /dev/null
+fi

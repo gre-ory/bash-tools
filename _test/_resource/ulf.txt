@@ -1,0 +1,46 @@
+[2019/11/22 13:26:13.281986 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <org.apache.cxf.interceptor.LoggingInInterceptor#0 TID#479> Inbound Message
+----------------------------
+ID: 1727
+Address: http://hcr-cde-services-deployment-5-22n7v:8080/HCR-CDE/rs/v1/hotel/internal/offers/changes/notifications/inventory
+Encoding: ISO-8859-1
+Http-Method: POST
+Content-Type: application/json
+Headers: {ama-api-version=[1], ama-internal-carf=[000100NOG38W0D], ama-internal-client-conv-id=[0031R3M36H0001], ama-internal-dcx=[<DCC VERS="1.0"><MW><UKEY VAL="LQ8GGJMD3GLK632LEQF7QDP01" TRXNB="1-2-1-1-1-1-1-2"
+PAR="EAV2VVD5JT8CK8#1MTNAGP"/></MW></DCC>], ama-internal-message-controlling-agency=[1A], ama-internal-message-type=[RPWREQ], ama-internal-message-version=[14.1], ama-internal-protocol=[HTTP], ama-internal-rest-se
+rvice=[hotel/internal/offers/changes/notifications/inventory], ama-internal-rscv=[], ama-internal-sap=[1ASIUAHP], ama-internal-session-protocol=[IEDI], ama-internal-unb=[UNB+IATB:1+1ASI+1ASIUAHP+191122:1326+0031R3
+M36H0001+++O'], Content-Length=[376], content-type=[application/json], host=[hcr-cde-services-deployment-5-22n7v:8080]}
+Payload: {"channel":"noChannel","conversationId":"00O1LFTEU6","version":"1.0","agent":"noAgent","startDate":"2019-11-19","endDate":"2022-11-18","events":[{"action":"Update","objectBefore":{"chainCode":"CD1","brand
+Code":"HI","propertyCode":"NPIN1","status":"enabled"},"objectAfter":{"chainCode":"CD1","brandCode":"HI","propertyCode":"NPIN1","status":"disabled"},"type":"ClassSharing"}]}
+--------------------------------------]
+[2019/11/22 13:26:14.282575 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.middleware.stats.ThreadCpuTimeHelper#0 TID#479> System time: 101289706]
+[2019/11/22 13:26:15.285261 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.middleware.securitycontext.DcxAdapterImpl#0 TID#479> DCX-SEC is empty]
+[2019/11/22 13:26:16.286137 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.api.rs.InventoryNotificationResource#0 TID#479> [PFX: 0031R3M36H0001:LQ8GGJMD3GLK632LEQF7QDP01:1-2-1-1-
+1-1-1-2] inventory-notification]
+[2019/11/22 13:26:17.286218 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.api.util.VersionUtils#0 TID#479> [PFX: 0031R3M36H0001:LQ8GGJMD3GLK632LEQF7QDP01:1-2-1-1-1-1-1-2] v1 - 1
+.0 >>> supported version!]
+[2019/11/22 13:26:18.286863 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.api.adapter.InventoryNotificationAdapter#0 TID#479> [PFX: 0031R3M36H0001:LQ8GGJMD3GLK632LEQF7QDP01:1-2-
+1-1-1-1-1-2] conversation id: 00O1LFTEU6]
+[2019/11/22 13:26:19.287008 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.common.util.CdeUtils#0 TID#479> [PFX: 0031R3M36H0001:LQ8GGJMD3GLK632LEQF7QDP01:1-2-1-1-1-1-1-2] [genera
+te] prefix: INV, podId: 63, internalId: 1968 >>> id: INV-0R-0HO]
+[2019/11/22 13:26:20.287107 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.service.EventLoggerService#0 TID#479> [PFX: 0031R3M36H0001:LQ8GGJMD3GLK632LEQF7QDP01:1-2-1-1-1-1-1-2]
+      INV-0R-0HO |    CD1-NPIN1 | notif-inventory |        new | ]
+[2019/11/22 13:26:21.287703 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.service.EventLoggerService#0 TID#479> [PFX: 0031R3M36H0001:LQ8GGJMD3GLK632LEQF7QDP01:1-2-1-1-1-1-1-2]
+      INV-0R-0HO |    CD1-NPIN1 | notif-inventory | processing | produce on CIT.cde.raw.event queue with key CD1-NPIN1]
+[2019/11/22 13:26:22.287750 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <com.amadeus.hotel.cde.service.kafka.RawChangeEventKafkaService#0 TID#479> [PFX: 0031R3M36H0001:LQ8GGJMD3GLK632LEQF7QDP01:1-2-
+1-1-1-1-1-2]  ******************** produce on CIT.cde.raw.event ********************
+ {"version":1,"type":"raw-change-event","cxt":{"id":"INV-0R-0HO","lvl":"CD1-NPIN1","modes":[3,2,1],"corrs":["00O1LFTEU6"]},"data":{"start":18221,"dates":"///////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////z8=","end":19314,"types":[1]}} ]
+[2019/11/22 13:26:23.288902 hcr-cde-services-deployment-5-22n7v CDE_AHP#0-514 APP INFO <org.apache.cxf.interceptor.LoggingOutInterceptor#0 TID#479> [PFX: 0031R3M36H0001:LQ8GGJMD3GLK632LEQF7QDP01:1-2-1-1-1-1-1-2] O
+utbound Message
+---------------------------
+ID: 1727
+Response-Code: 200
+Content-Type: application/json
+Headers: {Ama-Change-Event-Id=[INV-0R-0HO], Ama-Correlation-Id=[00O1LFTEU6], Content-Type=[application/json], ama-internal-carf=[000100NOG38W0D], ama-internal-dcx=[<DCC VERS="1.0"><MW><UKEY VAL="LQ8GGJMD3GLK632LEQ
+F7QDP01" TRXNB="1-2-1-1-1-1-1-2" PAR="EAV2VVD5JT8CK8#1MTNAGP"/></MW></DCC>], Date=[Fri, 22 Nov 2019 13:26:13 GMT]}
+Payload: {
+  "data" : {
+    "success" : true
+  }
+}
+--------------------------------------]

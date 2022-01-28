@@ -1,0 +1,11 @@
+#!/bin/bash
+
+RESOURCE="$( dirname $( which $0 ) )/_resource/join.txt"
+
+print-step "join-lines"
+
+assert-equals "" "010203" "$( cat $RESOURCE | join-lines )"
+assert-equals "" "01,02,03" "$( cat $RESOURCE | join-lines ',' )"
+assert-equals "" "01, 02, 03" "$( cat $RESOURCE | join-lines ', ' )"
+assert-equals "" "" "$( cat $RESOURCE | join-lines '[' ',' 2> /dev/null )"
+assert-equals "" "[ 01, 02, 03 ]" "$( cat $RESOURCE | join-lines '[ ' ', ' ' ]' )"

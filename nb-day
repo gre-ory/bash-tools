@@ -1,0 +1,12 @@
+#!/bin/bash
+
+if [[ "$#" -ge 2 ]]; then
+  START=$( date -d "$1" "+%s" )
+  END=$( date -d "$2" "+%s" )
+  if [[ "$START" -le "$END" ]]; then
+    (( DIFF = $END - $START ))
+    (( DIFF = $DIFF / 86400 ))
+    (( DIFF = $DIFF + 1 ))
+    echo $DIFF
+  fi
+fi

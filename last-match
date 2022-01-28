@@ -1,0 +1,27 @@
+#!/bin/bash
+
+#
+# options
+#
+
+SHOW_LINE_NUMBER='false'
+
+OPTIND=1
+while getopts 'n' OPTION; do
+  case "${OPTION}" in
+    n) SHOW_LINE_NUMBER='true' ;;
+    *) print-error "wrong option!" ; exit 1 ;;
+  esac
+done
+shift $((OPTIND-1))
+[ "${1:-}" = "--" ] && shift
+
+#
+# execute
+#
+
+if [[ "$SHOW_LINE_NUMBER" == "true" ]]; then
+  grep -n "$1" | tail -n 1 | awk -F ':' '{ print $1 }'
+else
+  grep "$1" | tail -n 1
+fi

@@ -1,0 +1,4 @@
+#!/bin/bash
+
+print-notice " -------- press any key to continue -------- "
+read -n 1 -s -r < /dev/tty

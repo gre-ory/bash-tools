@@ -1,0 +1,36 @@
+#!/bin/bash
+
+if [[ $# -eq 2 ]]; then
+  FIRST_ARG=$1
+  shift
+fi
+
+for TIMESTAMP in ${FIRST_ARG:-$( cat "-" )}; do
+  if [[ "$( to-lower $1 )" =~ ^\+[0-9]+w$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC + $( echo $1 | tr -d '+w' ) week"
+  elif [[ "$( to-lower $1 )" =~ ^\+[0-9]+d$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC + $( echo $1 | tr -d '+d' ) day"
+  elif [[ "$( to-lower $1 )" =~ ^\+[0-9]+h$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC + $( echo $1 | tr -d '+h' ) hour"
+  elif [[ "$( to-lower $1 )" =~ ^\+[0-9]+m$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC + $( echo $1 | tr -d '+m' ) minute"
+  elif [[ "$( to-lower $1 )" =~ ^\+[0-9]+s$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC + $( echo $1 | tr -d '+s' ) second"
+  elif [[ "$( to-lower $1 )" =~ ^\-[0-9]+w$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC - $( echo $1 | tr -d '+w' ) week"
+  elif [[ "$( to-lower $1 )" =~ ^\-[0-9]+d$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC - $( echo $1 | tr -d '+d' ) day"
+  elif [[ "$( to-lower $1 )" =~ ^\-[0-9]+h$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC - $( echo $1 | tr -d '+h' ) hour"
+  elif [[ "$( to-lower $1 )" =~ ^\-[0-9]+m$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC - $( echo $1 | tr -d '+m' ) minute"
+  elif [[ "$( to-lower $1 )" =~ ^\-[0-9]+s$ ]]; then
+    date -u '+%Y-%m-%dT%H:%M:%S' -d "$( echo $TIMESTAMP | tr 'T' ' ' ) UTC - $( echo $1 | tr -d '+s' ) second"
+  else
+    if [[ "${FIRST_ARG}" != "" ]]; then
+      >&2 print-ko "usage: $( basename $0 ) <timestamp> <delta:+1s,-10m,+3h,+1d,-1w>"
+    else
+      >&2 print-ko "usage: echo <timestamp> | $( basename $0 ) <delta:+1s,-10m,+3h,+1d,-1w>"
+    fi
+  fi
+done

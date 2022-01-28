@@ -1,0 +1,14 @@
+#!/bin/bash
+
+if [[ "${1}" == "-h" || "${1}" == "--help"  ]]; then
+    echo ""
+    echo -e " ~> $( basename $0 ) <left:0> <right:0> <precision:0>"
+    echo ""
+    exit 0
+fi
+
+LEFT=${1:-0}
+RIGHT=${2:-0}
+PRECISION=${3:-0}
+
+echo $( echo " scale=${PRECISION} ; ( ${LEFT} ) + ${RIGHT} " | bc )

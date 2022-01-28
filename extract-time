@@ -1,0 +1,10 @@
+#!/bin/bash
+
+if [[ "$( echo $1 | regex ':' )" != "" ]]; then
+  if [[ "$( echo $1 | egrep '^[0-9]{1,2}:[0-9]{1,2}$' )" != "" ]]; then
+    TIME="$1:00"
+  else
+    TIME="$1"
+  fi
+  echo $( date -d"${TIME}" +%T 2> /dev/null )
+fi

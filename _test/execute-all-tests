@@ -1,0 +1,5 @@
+#!/bin/bash
+
+for TEST in $( find $( dirname $0 ) -name 'test-*' | sort ); do
+  $TEST
+done
