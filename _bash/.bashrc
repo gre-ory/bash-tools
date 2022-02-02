@@ -7,7 +7,7 @@
 # prompt
 #
 
-export PS1=' \e[1;34m\t\e[0m \e[33m\u@\h\e[32m:\w\a >\e[0m'
+export PS1=' \e[1;34m\t\e[0m \e[33m\u@\h\e[32m:\w\a > \e[0m'
 
 #
 # alias
@@ -32,5 +32,7 @@ function p() {
 
 alias grep='grep --color'
 alias inc="git-include"
+
+alias re=regex
 
 alias re-source="source ~/.bashrc"
