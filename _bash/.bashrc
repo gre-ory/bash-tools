@@ -7,7 +7,7 @@
 # prompt
 #
 
-export PS1=' \e[1;34m\t\e[0m [    ] \e[38;5;226m\u@\h\e[38;5;40m:\w\a >\e[0m'
+export PS1=' \e[1;34m\t\e[0m \e[33m\u@\h\e[32m:\w\a >\e[0m'
 
 #
 # alias
