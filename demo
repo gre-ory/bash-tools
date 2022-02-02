@@ -15,20 +15,14 @@ print-ok "OK >>> $( color green green )"
 print-ko "KO >>> $( color red red )"
 
 print-step "colors"
-for COLOR in $( jq -r 'keys_unsorted[]' ~/_git/cde-tools/_data/colors.json ); do
+for COLOR in $( jq -r 'keys_unsorted[]' $( dirname $( which $0 ) )/_data/colors.json ); do
     print-info "$( color ${COLOR} ${COLOR} )"
 done
 
 print-step "palette test"
-for VALUE in $( jq -r '.levels[] | .value' ~/_git/cde-tools/_data/palette-test.json ); do
+for VALUE in $( jq -r '.levels[] | .value' $( dirname $( which $0 ) )/_data/palette-test.json ); do
     print-info "$( colored-value test $VALUE )"
 done
 print-info "$( colored-value test 0 )"
-
-print-step "palette queue"
-for VALUE in $( jq -r '.levels[] | .value' ~/_git/cde-tools/_data/palette-queue.json ); do
-    print-info "$( colored-value queue $VALUE )"
-done
-print-info "$( colored-value queue 0 )"
 
 print-new-line

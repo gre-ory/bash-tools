@@ -1,0 +1,28 @@
+#!/bin/bash
+
+if [[ "${1}" != "" ]]; then
+    print-cmd "git s | grep \"${1}\""
+    git s | grep "${1}"
+else
+    print-cmd "git s"
+    git s
+fi
+CANDIDATES=$( mktemp )
+git s | grep "${1}" | print-2 > ${CANDIDATES}
+NB=$( cat ${CANDIDATES} | nb-line )
+if [[ "${NB}" -gt 0 ]]; then
+    confirm "git add ${NB} files?"
+    if [[ "$?" -eq 0 ]]; then
+        print-cmd "git add $( cat ${CANDIDATES} | join-lines ' ' )"
+        git add $( cat ${CANDIDATES} | join-lines ' ' )
+        print-cmd "git s"
+        git s
+    elif [[ "${1}" != "" ]]; then
+        print-cmd "git s"
+        git s
+    fi
+elif [[ "${1}" != "" ]]; then
+    print-cmd "git s"
+    git s
+fi
+rm -f ${CANDIDATES}
