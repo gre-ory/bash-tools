@@ -1,116 +1,124 @@
 [alias]
     
-    last               = !git log -1 HEAD
-    conflict           = !git diff --name-only --diff-filter=U
+    last                 = !git log -1 HEAD
+    conflict             = !git diff --name-only --diff-filter=U
     
-    set-parent         = "!f() { git branch --set-upstream-to="$1"; }; f"
-    fork               = checkout --track -b
-    delete             = branch -D 
+    set-parent           = "!f() { git branch --set-upstream-to="$1"; }; f"
+    fork                 = checkout --track -b
+    delete               = branch -D 
                        
-    what               = rev-parse --abbrev-ref
+    what                 = rev-parse --abbrev-ref
                        
-    parent             = !( git check-parent && ( git what @{u} 2> /dev/null | sed 's|origin/||' ) )        
-    head               = !( git check-head   && ( git what HEAD 2> /dev/null | sed 's|origin/||' ) )
-    source             = !( git check-parent && ( echo 'origin/'$( git parent ) ) ) 
-    target             = !( git check-head   && ( echo 'origin/'$( git head   ) ) )  
+    parent               = !( git check-parent && ( git what @{u} 2> /dev/null | sed 's|origin/||' ) )        
+    head                 = !( git check-head   && ( git what HEAD 2> /dev/null | sed 's|origin/||' ) )
+    source               = !( git check-parent && ( echo 'origin/'$( git parent ) ) ) 
+    target               = !( git check-head   && ( echo 'origin/'$( git head   ) ) )  
                        
-    check-parent       = !( git what @{u} 2> /dev/null > /dev/null )
-    check-head         = !( git what HEAD 2> /dev/null > /dev/null )
-    check-source       = !( git check-parent && git what $( git source ) 2> /dev/null > /dev/null )
-    check-target       = !( git check-head   && git what $( git target ) 2> /dev/null > /dev/null )
+    check-parent         = !( git what @{u} 2> /dev/null > /dev/null )
+    check-head           = !( git what HEAD 2> /dev/null > /dev/null )
+    check-source         = !( git check-parent && git what $( git source ) 2> /dev/null > /dev/null )
+    check-target         = !( git check-head   && git what $( git target ) 2> /dev/null > /dev/null )
                        
-    assert-parent      = !( git check-parent || ( echo '[error] unknonw parent!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
-    assert-head        = !( git check-head   || ( echo '[error] unknonw head: '$( git head ) && exit 1 ) )
-    assert-source      = !( git check-source || ( echo '[error] unknown source!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
-    assert-target      = !( git check-target || ( echo '[error] unknown target: '$( git target ) && exit 1 ) )
+    assert-parent        = !( git check-parent || ( echo '[error] unknonw parent!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
+    assert-head          = !( git check-head   || ( echo '[error] unknonw head: '$( git head ) && exit 1 ) )
+    assert-source        = !( git check-source || ( echo '[error] unknown source!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
+    assert-target        = !( git check-target || ( echo '[error] unknown target: '$( git target ) && exit 1 ) )
                        
-    show-source        = !echo ' source : '$( git source )
-    show-parent        = !echo ' parent : '$( git parent )
-    show-head          = !echo ' head   : '$( git head   )$( git check-head   || echo ' ( unknown ) ' )
-    show-target        = !echo ' target : '$( git target )$( git check-target || echo ' ( unknown ) ' )
-    ref                = !( git show-source && git show-parent && git show-head && git show-target ) 
+    show-source          = !echo ' source : '$( git source )
+    show-parent          = !echo ' parent : '$( git parent )
+    show-head            = !echo ' head   : '$( git head   )$( git check-head   || echo ' ( unknown ) ' )
+    show-target          = !echo ' target : '$( git target )$( git check-target || echo ' ( unknown ) ' )
+    ref                  = !( git show-source && git show-parent && git show-head && git show-target ) 
     
-    echo-cmd           = !sh -c 'echo "$(tput bold) $(tput setaf 4)$(date +'%H:%M:%S') $(tput setaf 5)$0 $(tput setaf 6)$@$(tput sgr0)"'
+    echo-cmd             = !sh -c 'echo "$(tput bold) $(tput setaf 4)$(date +'%H:%M:%S') $(tput setaf 5)$0 $(tput setaf 6)$@$(tput sgr0)"'
     
-    check-source-in    = !( git check-parent && git check-source && [ "$(git head)" == "$(git parent)" ] )
-    echo-source-in     = !( git echo-cmd 'git in' '( '$(git head)' < '$(git source)' )' )
-    source-in          = !( git assert-source && git ls $(git head)..$(git source) )
+    parent-is-head       = !( test "$(git parent)" = "$(git head)" )
+    parent-is-not-head   = !( test "$(git parent)" != "$(git head)" )
+    target-is-not-head   = !( test "$(git target)" != "$(git head)" )
+    target-is-not-source = !( test "$(git target)" != "$(git source)" )
+
+    check-source-in      = !( git check-parent && git check-source && git parent-is-head )
+    echo-source-in       = !( git echo-cmd 'git in' '( '$(git head)' < '$(git source)' )' )
+    source-in            = !( git assert-source && git ls $(git head)..$(git source) )
     
-    check-in           = !( git check-parent && [ "$(git head)" != "$(git parent)" ] )
-    echo-in            = !( git echo-cmd 'git in' '( '$(git head)' < '$(git parent)' )' )
-    in                 = !( git assert-parent && git ls $(git head)..$(git parent) )
-    i                  = !( git in)
+    check-in             = !( git check-parent && git parent-is-not-head )
+    echo-in              = !( git echo-cmd 'git in' '( '$(git head)' < '$(git parent)' )' )
+    in                   = !( git assert-parent && git ls $(git head)..$(git parent) )
+    i                    = !( git in)
 
-    echo-qs            = !( git echo-cmd 'git status -uno -s' '( '$(git head)' )' )
-    qs                 = !( git status -s -uno )
+    echo-qs              = !( git echo-cmd 'git status -uno -s' '( '$(git head)' )' )
+    qs                   = !( git status -s -uno )
 
-    check-st           = !( git check-head )
-    echo-st            = !( git echo-cmd 'git status -s' '( '$(git head)' )' )
-    st                 = !( git status -s )
-    s                  = !( git st )
+    check-st             = !( git check-head )
+    echo-st              = !( git echo-cmd 'git status -s' '( '$(git head)' )' )
+    st                   = !( git status -s )
+    s                    = !( git st )
 
-    check-source-out   = !( git check-parent && git check-source && [ "$(git head)" == "$(git parent)" ] )
-    echo-source-out    = !( git echo-cmd 'git out' '( '$(git head)' > '$(git source)' )' )
-    source-out         = !( git assert-source && git ls $(git source)..$(git head) )
+    check-source-out     = !( git check-parent && git check-source && git parent-is-head )
+    echo-source-out      = !( git echo-cmd 'git out' '( '$(git head)' > '$(git source)' )' )
+    source-out           = !( git assert-source && git ls $(git source)..$(git head) )
 
-    check-out          = !( git check-parent && [ "$(git head)" != "$(git parent)" ] )
-    echo-out           = !( git echo-cmd 'git out' '( '$(git head)' > '$(git parent)' )' )
-    out                = !( git assert-parent && git ls $(git parent)..$(git head) )
-    o                  = !( git out )
+    check-out            = !( git check-parent && git parent-is-not-head )
+    echo-out             = !( git echo-cmd 'git out' '( '$(git head)' > '$(git parent)' )' )
+    out                  = !( git assert-parent && git ls $(git parent)..$(git head) )
+    o                   = !( git out )
 
-    check-target-in    = !( git check-target && [ "$(git head)" != "$(git target)" ] )
-    echo-target-in     = !( git echo-cmd 'git target-in' '( '$(git head)' > '$(git target)' )' )
-    target-in          = !( git assert-target && git fetch -q origin && git ls $(git target)..$(git head) )
-    ti                 = !( git target-in )
+    check-target-in      = !( git check-target && git target-is-not-head )
+    echo-target-in       = !( git echo-cmd 'git target-in' '( '$(git head)' > '$(git target)' )' )
+    target-in            = !( git assert-target && git fetch -q origin && git ls $(git target)..$(git head) )
+    ti                   = !( git target-in )
 
-    check-target-out   = !( git check-target && git check-source && [ "$(git target)" != "$(git source)" ] )
-    echo-target-out    = !( git echo-cmd 'git target-out' '( '$(git target)' > '$(git source)' )' )
-    target-out         = !( git assert-source && git assert-target && git fetch -q origin && git ls $(git source)..$(git target) )
-    to                 = !( git target-out )
+    check-target-out     = !( git check-target && git check-source && git target-is-not-source )
+    echo-target-out      = !( git echo-cmd 'git target-out' '( '$(git target)' > '$(git source)' )' )
+    target-out           = !( git assert-source && git assert-target && git fetch -q origin && git ls $(git source)..$(git target) )
+    to                   = !( git target-out )
 
-    f                  = fetch
-    fq                 = fetch -q
+    f                    = fetch
+    fq                   = fetch -q
     
-    check-fetch-parent = !( git check-parent )
-    echo-fetch-parent  = !( ( [[ "$(git parent)" == "$(git head)" ]] && git echo-cmd 'git fetch origin' ''$(git parent) ) || ( git echo-cmd 'git fetch origin' ''$(git parent)':'$(git parent) ) )
-    fetch-parent       = !( git assert-parent && ( ( [[ "$(git parent)" == "$(git head)" ]] && git fetch origin $(git parent) ) || ( git fetch origin $(git parent):$(git parent) ) ) ) 
-    fp                 = !( git fetch-parent )
+    check-fetch-parent   = !( git check-parent )
+    echo-fetch-parent    = !( ( git parent-is-head && git echo-cmd 'git fetch origin' ''$(git parent) ) || ( git echo-cmd 'git fetch origin' ''$(git parent)':'$(git parent) ) )
+    fetch-parent         = !( git assert-parent && ( ( git parent-is-head && git fetch origin $(git parent) ) || ( git fetch origin $(git parent):$(git parent) ) ) ) 
+    fp                   = !( git fetch-parent )
 
-    check-need-merge   = !( git check-parent && [ "$(git head)" != "$(git parent)" ] )
-    echo-need-merge    = !( git echo-cmd 'git need-merge' '( '$(git head)' < '$(git parent)' )' )
-    need-merge         = !( git assert-parent && git assert-head && ( git merge-tree $(git merge-base $(git head) $(git parent)) $(git head) $(git parent) | grep -A3 'changed in both' | grep ' base ' | awk '{print $4}' ))
+    check-need-merge     = !( git check-parent && git parent-is-not-head )
+    echo-need-merge      = !( git echo-cmd 'git need-merge' '( '$(git head)' < '$(git parent)' )' )
+    need-merge           = !( git assert-parent && git assert-head && ( git merge-tree $(git merge-base $(git head) $(git parent)) $(git head) $(git parent) | grep -A3 'changed in both' | grep ' base ' | awk '{print $4}' ))
     
-    try-source-in      = !( ( git check-source-in && echo "" && git echo-source-in && git source-in ) || true )
-    try-in             = !( ( git check-in && echo "" && git echo-in && git in ) || true )
-    try-st             = !( ( git check-st && echo "" && git echo-st && git st ) || true )
-    try-source-out     = !( ( git check-source-out && echo "" && git echo-source-out && git source-out ) || true )
-    try-out            = !( ( git check-out && echo "" && git echo-out && git out ) || true )
-    try-target-in      = !( ( git check-target-in && echo "" && git echo-target-in && git target-in ) || true )
-    try-target-out     = !( ( git check-target-out && echo "" && git echo-target-out && git target-out ) || true )
-    try-fetch-parent   = !( ( git check-fetch-parent && echo "" && git echo-fetch-parent && git fetch-parent ) || true )
-    try-need-merge     = !( ( git check-need-merge && echo "" && git echo-need-merge && git need-merge ) || true )
+    try-source-in        = !( ( git check-source-in && echo "" && git echo-source-in && git source-in ) || true )
+    try-in               = !( ( git check-in && echo "" && git echo-in && git in ) || true )
+    try-st               = !( ( git check-st && echo "" && git echo-st && git st ) || true )
+    try-source-out       = !( ( git check-source-out && echo "" && git echo-source-out && git source-out ) || true )
+    try-out              = !( ( git check-out && echo "" && git echo-out && git out ) || true )
+    try-target-in        = !( ( git check-target-in && echo "" && git echo-target-in && git target-in ) || true )
+    try-target-out       = !( ( git check-target-out && echo "" && git echo-target-out && git target-out ) || true )
+    try-fetch-parent     = !( ( git check-fetch-parent && echo "" && git echo-fetch-parent && git fetch-parent ) || true )
+    try-need-merge       = !( ( git check-need-merge && echo "" && git echo-need-merge && git need-merge ) || true )
 
-    io                 = !( git try-in && git try-st && git try-out && echo "" )
-    fio                = !( git try-fetch-parent && git try-source-in && git try-in && git try-st && git try-source-out && git try-out && git try-need-merge && echo "" )
-    tio                = !( git assert-target && git try-target-in && git try-target-out && echo "" )
+    io                   = !( git try-in && git try-st && git try-out && echo "" )
+    fio                  = !( git try-fetch-parent && git try-source-in && git try-in && git try-st && git try-source-out && git try-out && git try-need-merge && echo "" )
+    tio                  = !( git assert-target && git try-target-in && git try-target-out && echo "" )
     
-    download           = !( git assert-source && git fetch -p -q origin && git merge $(git source) )
-    upload             = !( git fetch -p -q origin && git push origin HEAD )
-    force-upload       = !( git fetch -p -q origin && git push --force origin HEAD )
-    sync               = !( echo "" && git echo-cmd 'git download' && git download && echo "" && git echo-cmd 'git upload' && git upload && git fio )
+    download             = !( git assert-source && git fetch -p -q origin && git merge $(git source) )
+    down                 = !git download
+    upload               = !( git fetch -p -q origin && git push origin HEAD )
+    up                   = !git upload
+    force-upload         = !( git fetch -p -q origin && git push --force origin HEAD )
+    fup                  = !git force-upload
+    sync                 = !( echo "" && git echo-cmd 'git download' && git download && echo "" && git echo-cmd 'git upload' && git upload && git fio )
     
-    ls                 = !git --no-pager log --oneline --pretty=\"%C(yellow)%h%Creset %s\"
-    lg                 = log --pretty=\"%C(cyan)%h%C(yellow)%d %Creset%s %C(cyan)(%cr) %C(blue)<%an>%Creset\" --decorate
-    gr                 = log --pretty=\"%C(cyan)%h%C(yellow)%d %Creset%s %C(cyan)(%cr) %C(blue)<%an>%Creset\" --graph --all
-    br                 = branch
+    ls                   = !git --no-pager log --oneline --pretty=\"%C(yellow)%h%Creset %s\"
+    lg                   = log --pretty=\"%C(cyan)%h%C(yellow)%d %Creset%s %C(cyan)(%cr) %C(blue)<%an>%Creset\" --decorate
+    gr                   = log --pretty=\"%C(cyan)%h%C(yellow)%d %Creset%s %C(cyan)(%cr) %C(blue)<%an>%Creset\" --graph --all
+    br                   = branch
     
-    find               = !git ls-files | grep -i
-    grep               = !git lg | grep -i
+    find                 = !git ls-files | grep -i
+    grep                 = !git lg | grep -i
                       
-    remote-branches    = !(git branch --all | grep '/origin/' | grep -v 'origin/HEAD' | sed 's|^ *\\** *||' | sort)
-    local-branches     = !(git branch --all | grep -v '/origin/' | sed 's|^ *\\** *||' | sort)
-    b                  = branch
-    ba                 = branch --all
+    remote-branches      = !(git branch --all | grep '/origin/' | grep -v 'origin/HEAD' | sed 's|^ *\\** *||' | sort)
+    local-branches       = !(git branch --all | grep -v '/origin/' | sed 's|^ *\\** *||' | sort)
+    b                    = branch
+    ba                   = branch --all
     
-    alias              = "!git config -l | grep alias | cut -c 7- | sort"
-    a                  = !( git alias )
+    alias                = "!git config -l | grep alias | cut -c 7- | sort"
+    a                    = !( git alias )
