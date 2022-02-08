@@ -17,17 +17,17 @@ function d() {
     print-info "${PWD}"
 }
 function e() {
-    env | grep "${1}"
+    env | grep -i "${1}"
 }
 function f() {
     find -name "*rc*" | sed 's/^\.\///'
 }
 function h() {
-    history | grep "${1}"
+    history | grep -i "${1}"
 }
 alias l="ls -Al"
 function p() {
-    echo ${PATH} | split-lines ':'
+    echo ${PATH} | split-lines ':' | grep -i "${1}"
 }
 
 alias grep='grep --color'
@@ -36,3 +36,10 @@ alias inc="git-include"
 alias re=regex
 
 alias re-source="source ~/.bashrc"
+alias rs="re-source"
+
+function _ping() {
+    ( ( ping -c 1 -W 1 "${1}" > /dev/null && print-ok "ping ${1}" ) || print-ko "ping ${1}" )
+}
+alias p8="_ping 8.8.8.8"
+alias pa="_ping amadeus.com"
