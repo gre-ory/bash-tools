@@ -1,6 +1,18 @@
 [alias]
     
     last                 = !git log -1 HEAD
+    l                    = !git last
+
+    last-message         = !( git log --pretty=\"%s\" --decorate=no -1 HEAD )
+    lm                   = !( git last-message )
+    amend                = !sh -c 'git commit -m \"$(git last-message)\" --amend'
+
+    draft-message        = !( echo "[DRAFT]$( git last-message )" )
+    draft                = !sh -c 'git commit -m \"$(git draft-message)\" --amend'
+
+    undraft-message      = !( git last-message | sed 's|\\[DRAFT\\]||' )
+    undraft              = !sh -c 'git commit -m \"$(git undraft-message)\" --amend'
+
     conflict             = !git diff --name-only --diff-filter=U
     
     set-parent           = "!f() { git branch --set-upstream-to="$1"; }; f"
@@ -99,7 +111,7 @@
     fio                  = !( git try-fetch-parent && git try-source-in && git try-in && git try-st && git try-source-out && git try-out && git try-need-merge && echo "" )
     tio                  = !( git assert-target && git try-target-in && git try-target-out && echo "" )
     
-    download             = !( git assert-source && git fetch -p -q origin && git merge $(git source) )
+    download             = !( git assert-source && git fetch -p -q origin && git merge --ff-only $(git source) )
     down                 = !git download
     upload               = !( git fetch -p -q origin && git push origin HEAD )
     up                   = !git upload
@@ -119,6 +131,10 @@
     local-branches       = !(git branch --all | grep -v '/origin/' | sed 's|^ *\\** *||' | sort)
     b                    = branch
     ba                   = branch --all
+
+    reset-last           = !( git reset --soft HEAD~1 )
+
+    inc                  = !( git-include )
     
     alias                = "!git config -l | grep alias | cut -c 7- | sort"
     a                    = !( git alias )
