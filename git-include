@@ -17,6 +17,18 @@ if [[ "${NB}" -gt 0 ]]; then
         git add $( cat ${CANDIDATES} | join-lines ' ' )
         print-cmd "git s"
         git s
+        print-cmd "git last-message"
+        git last-message
+        confirm "git amend?"
+        if [[ "$?" -eq 0 ]]; then
+            print-cmd "git amend"
+            git amend
+            confirm "git force upload?"
+            if [[ "$?" -eq 0 ]]; then
+                print-cmd "force-upload"
+                git fup
+            fi
+        fi
     elif [[ "${1}" != "" ]]; then
         print-cmd "git s"
         git s
