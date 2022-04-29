@@ -1,0 +1,41 @@
+#!/bin/bash
+
+print-cmd "git head"
+CURRENT_BRANCH=$( git head )
+echo "${CURRENT_BRANCH}"
+
+print-cmd "git parent"
+CURRENT_PARENT=$( git parent )
+echo "${CURRENT_PARENT}"
+
+if [[ "${CURRENT_BRANCH}" == "${CURRENT_PARENT}" ]]; then
+    print-error "current branch '${CURRENT_BRANCH}' is not a fork!" 
+    exit 1
+fi
+
+print-cmd "git s"
+git s
+
+STASH="0"
+if [[ "$( git s | nb-line )" != "0" ]]; then
+    STASH="1"
+    print-cmd "git stash"
+    git stash
+fi
+
+print-cmd "git checkout ${CURRENT_PARENT}"
+git checkout "${CURRENT_PARENT}"
+
+print-cmd "git download"
+git download
+
+print-cmd "git delete ${CURRENT_BRANCH}"
+git delete "${CURRENT_BRANCH}"
+
+print-cmd "git fork ${CURRENT_BRANCH}"
+git fork "${CURRENT_BRANCH}"
+
+if [[ "${STASH}" == "1" ]]; then
+    print-cmd "git stash pop"
+    git stash pop
+fi
