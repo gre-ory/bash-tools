@@ -5,9 +5,10 @@ print-sub-step "sub-step >>> $( color cyan cyan )"
 print-cmd "cmd args >>> $( color pink pink )"
 print-debug "debug >>> $( color gray gray )"
 print-info "info >>> $( color white white )"
+print-notice "notice >>> $( color yellow yellow )"
 print-warning "warning >>> $( color orange orange )"
 print-error "error >>> $( color red red )"
-print-status yellow "!!" "status >>> $( color purple comment )"
+print-status cyan "#" "status >>> $( color purple comment )"
 
 print-new-line
 
