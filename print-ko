@@ -1,3 +1,4 @@
 #!/bin/bash
 
-echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" [ "$( color red "\u2717" )" ] $1 "
+# \u2717
+echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" [ "$( color red "x" )" ] $1 "
