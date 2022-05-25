@@ -1,0 +1,118 @@
+#!/bin/bash
+
+#
+# pre-requesite
+#
+
+if [[ "$( git remote -v 2> /dev/null | grep 'github' )" == "" ]]; then
+    print-error "not in a github repository!"
+    exit 1
+fi
+
+if [[ "$( command -v gh )" == "" ]]; then
+    print-error "missing gh!"
+    exit 1
+fi
+
+#
+# fetch previous release
+#
+
+print-step "find previous version"
+print-cmd "git fetch origin"
+git fetch origin
+
+print-cmd "gh release list | grep 'Latest' | print-1"
+PREVIOUS_VERSION=$( gh release list | grep 'Latest' | print-1 )
+PREVIOUS_REVISION=${PREVIOUS_VERSION}
+if [[ "${PREVIOUS_VERSION}" == "" ]]; then
+    PREVIOUS_VERSION="v0.0.0"
+    PREVIOUS_REVISION=$( git log --reverse --oneline | head -n 1 | print-1 )    
+fi
+
+print-info "previous version: ${PREVIOUS_VERSION}"
+
+#
+# build release notes
+#
+
+print-step "build release notes"
+print-cmd "git branch --all | grep 'origin/HEAD' | print-n -1 '/'"
+MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
+print-info "main branch: ${MAIN_BRANCH}"
+
+RELEASE_NOTES=$( mktemp --suffix="-releases-notes.md" )
+print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s | %cn' \"${PREVIOUS_REVISION}...origin/${MAIN_BRANCH}\" > ${RELEASE_NOTES}"
+git --no-pager log --oneline --no-merges --pretty=" * %s | %cn" "${PREVIOUS_REVISION}...origin/${MAIN_BRANCH}" > ${RELEASE_NOTES}
+
+print-info "release notes:"
+cat ${RELEASE_NOTES}
+
+if [[ "$( nb-line ${RELEASE_NOTES} )" == "0" ]]; then
+    print-warning "nothing to bump, since no commit found between ${PREVIOUS_REVISION} and origin/${MAIN_BRANCH}!"
+    print-new-line
+    rm -f ${RELEASE_NOTES}
+    exit 0
+fi
+
+#
+# bump version
+#
+
+MAJOR_VERSION=$( echo ${PREVIOUS_VERSION} | sed 's/^v//' | print-1 . )
+if [[ "${MAJOR_VERSION}" == "" ]]; then
+    MAJOR_VERSION="0"
+fi
+
+MINOR_VERSION=$( echo ${PREVIOUS_VERSION} | sed 's/^v//' | print-2 . )
+if [[ "${MINOR_VERSION}" == "" ]]; then
+    MINOR_VERSION="0"
+fi
+
+PATCH_VERSION=$( echo ${PREVIOUS_VERSION} | sed 's/^v//' | print-3 . )
+if [[ "${PATCH_VERSION}" == "" ]]; then 
+    PATCH_VERSION="0"
+fi
+
+NEXT_MAJOR_VERSION="v$(( ${MAJOR_VERSION} + 1 )).0.0"
+# print-info "next major version: ${NEXT_MAJOR_VERSION}"
+
+NEXT_MINOR_VERSION="v${MAJOR_VERSION}.$(( ${MINOR_VERSION} + 1 )).0"
+# print-info "next minor version: ${NEXT_MINOR_VERSION}"
+
+NEXT_PATCH_VERSION="v${MAJOR_VERSION}.${MINOR_VERSION}.$(( ${PATCH_VERSION} + 1 ))"
+# print-info "next patch version: ${NEXT_PATCH_VERSION}"
+
+print-new-line
+print-question "Would you like to bump? \n\n (M) Major version >>> ${NEXT_MAJOR_VERSION} \n (m) minor version >>> ${NEXT_MINOR_VERSION} \n (p) patch version >>> ${NEXT_PATCH_VERSION} \n\n next version ? "
+read -n 1 -r -s
+if [[ $REPLY =~ ^[M]$ ]]; then
+    echo  "M >>> $( color green ${NEXT_MAJOR_VERSION} )"
+    NEXT_VERSION="${NEXT_MAJOR_VERSION}"
+elif [[ $REPLY =~ ^[m]$ ]]; then
+    echo  "m >>> $( color green ${NEXT_MINOR_VERSION} )"
+    NEXT_VERSION="${NEXT_MINOR_VERSION}"
+elif [[ $REPLY =~ ^[p]$ ]]; then
+    echo  "p >>> $( color green ${NEXT_PATCH_VERSION} )"
+    NEXT_VERSION="${NEXT_PATCH_VERSION}"
+else
+    echo "$REPLY >>> $( color orange '???' )"
+    print-new-line
+    rm -f ${RELEASE_NOTES}
+    exit 0
+fi
+
+#
+# create release
+#
+
+print-step "create release ${NEXT_VERSION}"
+
+print-cmd "gh release create \"${NEXT_VERSION}\" -F \"${RELEASE_NOTES}\""
+gh release create "${NEXT_VERSION}" -F "${RELEASE_NOTES}"
+
+print-cmd "gh release view \"${NEXT_VERSION}\""
+gh release view "${NEXT_VERSION}"
+
+print-new-line
+rm -f ${RELEASE_NOTES}
