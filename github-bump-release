@@ -42,8 +42,8 @@ MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
 print-info "main branch: ${MAIN_BRANCH}"
 
 RELEASE_NOTES=$( mktemp --suffix="-releases-notes.md" )
-print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s | %cn' \"${PREVIOUS_REVISION}...origin/${MAIN_BRANCH}\" > ${RELEASE_NOTES}"
-git --no-pager log --oneline --no-merges --pretty=" * %s | %cn" "${PREVIOUS_REVISION}...origin/${MAIN_BRANCH}" > ${RELEASE_NOTES}
+print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s' \"${PREVIOUS_REVISION}...origin/${MAIN_BRANCH}\" > ${RELEASE_NOTES}"
+git --no-pager log --oneline --no-merges --pretty=" * %s" "${PREVIOUS_REVISION}...origin/${MAIN_BRANCH}" > ${RELEASE_NOTES}
 
 print-info "release notes:"
 cat ${RELEASE_NOTES}
