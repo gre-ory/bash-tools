@@ -138,8 +138,8 @@ if [[ "${ACTION}" == "CREATE" && "${PULL_REQUEST_ID}" == "" ]]; then
     if [[ $REPLY =~ ^[l]$ ]]; then
         echo  "l >>> $( color green "With last commit" )"
         
-        print-cmd "gh pr create -t \"${LAST_COMMIT}\""
-        gh pr create -t "${LAST_COMMIT}"
+        print-cmd "gh pr create --title \"${LAST_COMMIT}\" --body \"\""
+        gh pr create --title "${LAST_COMMIT}" --body \"\"
         
         ACTION="VIEW"
         PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
@@ -169,6 +169,9 @@ if [[ "${ACTION}" == "MERGE" && "${PULL_REQUEST_ID}" != "" ]]; then
 
     print-cmd "gh pr merge \"${PULL_REQUEST_ID}\" --squash"
     gh pr merge "${PULL_REQUEST_ID}" --squash
+
+    print-cmd "git refork"
+    git refork
 
 fi
 
