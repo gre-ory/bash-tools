@@ -43,3 +43,6 @@ function _ping() {
 }
 alias p8="_ping 8.8.8.8"
 alias pa="_ping amadeus.com"
+
+alias pr="github-pull-request"
+alias prs="github-pull-request all"
