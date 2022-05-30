@@ -17,6 +17,16 @@ if [[ "${NB}" -gt 0 ]]; then
         git add $( cat ${CANDIDATES} | join-lines ' ' )
         print-cmd "git s"
         git s
+
+        LAST_COMMIT_ID=$( git log --pretty="%h" -1 HEAD )
+        MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
+        print-cmd "git branch --remotes --contains \"${LAST_COMMIT_ID}\" | grep \"origin/${MAIN_BRANCH}\""
+        LAST_COMMIT_ON_MAIN_BRANCH=$( git branch --remotes --contains "${LAST_COMMIT_ID}" | grep "origin/${MAIN_BRANCH}" )
+        if [[ "${LAST_COMMIT_ON_MAIN_BRANCH}" != "" ]]; then
+            print-notice "changes might not be amended!"
+            exit 0
+        fi
+
         print-cmd "git last-message"
         git last-message
         confirm "git amend?"
@@ -29,6 +39,7 @@ if [[ "${NB}" -gt 0 ]]; then
                 git fup
             fi
         fi
+
     elif [[ "${1}" != "" ]]; then
         print-cmd "git s"
         git s

@@ -35,8 +35,11 @@ git delete "${CURRENT_BRANCH}"
 print-cmd "git fork ${CURRENT_BRANCH}"
 git fork "${CURRENT_BRANCH}"
 
-print-cmd "git push --force origin HEAD"
-git push --force origin HEAD
+confirm "force push to remote?"
+if [[ "$?" -eq 0 ]]; then
+    print-cmd "git push --force origin HEAD"
+    git push --force origin HEAD
+fi
 
 if [[ "${STASH}" == "1" ]]; then
     print-cmd "git stash pop"
