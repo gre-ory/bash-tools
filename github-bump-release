@@ -22,8 +22,8 @@ print-step "find previous version"
 print-cmd "git fetch origin"
 git fetch origin
 
-print-cmd "gh release list | grep 'Latest' | print-1"
-PREVIOUS_VERSION=$( gh release list | grep 'Latest' | print-1 )
+print-cmd "gh release list | grep 'Latest' | print-3 '\\t'"
+PREVIOUS_VERSION=$( gh release list | grep 'Latest' | print-3 '\t' )
 PREVIOUS_REVISION=${PREVIOUS_VERSION}
 if [[ "${PREVIOUS_VERSION}" == "" ]]; then
     PREVIOUS_VERSION="v0.0.0"
@@ -108,8 +108,8 @@ fi
 
 print-step "create release ${NEXT_VERSION}"
 
-print-cmd "gh release create \"${NEXT_VERSION}\" -F \"${RELEASE_NOTES}\""
-gh release create "${NEXT_VERSION}" -F "${RELEASE_NOTES}"
+print-cmd "gh release create \"${NEXT_VERSION}\" -t  \"${NEXT_VERSION}\" -F \"${RELEASE_NOTES}\""
+gh release create "${NEXT_VERSION}" -t  "${NEXT_VERSION}" -F "${RELEASE_NOTES}"
 
 print-cmd "gh release view \"${NEXT_VERSION}\""
 gh release view "${NEXT_VERSION}"

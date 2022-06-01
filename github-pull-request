@@ -108,9 +108,7 @@ if [[ "${ACTION}" == "VIEW_ALL" && "${PULL_REQUEST_ID}" == "" ]]; then
     # list all pull requests
     #
 
-    echo ""
     gh pr list --json "${PARAMETERS}" --template "{{range .}}${TPL}{{end}}{{tablerender}}"
-    echo ""
 
 fi
 
@@ -133,30 +131,24 @@ if [[ "${ACTION}" == "CREATE" && "${PULL_REQUEST_ID}" == "" ]]; then
     rm -f ${TMP_FILE}
 
     print-new-line
-    print-question "Would you like to create pull-request? \n\n (l) With last commit \"${LAST_COMMIT}\" \n (i) With interactive mode \n\n mode ? "
-    read -n 1 -r -s
-    if [[ $REPLY =~ ^[l]$ ]]; then
-        echo  "l >>> $( color green "With last commit" )"
-        
+
+    confirm "create pull-request with title \"${LAST_COMMIT}\"?"
+    if [[ "$?" -eq 0 ]]; then
+
         print-cmd "gh pr create --title \"${LAST_COMMIT}\" --body \"\""
         gh pr create --title "${LAST_COMMIT}" --body \"\"
         
         ACTION="VIEW"
         PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
-
-    elif [[ $REPLY =~ ^[i]$ ]]; then
-        echo  "i >>> $( color green interactive )"
-
+    
+    else
+    
         print-cmd "gh pr create"
         gh pr create
 
         ACTION="VIEW"
         PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
-
-    else
-        echo "$REPLY >>> $( color orange '???' )"
-        print-new-line
-        exit 0
+    
     fi    
 
 fi
@@ -197,8 +189,6 @@ if [[ "${ACTION}" == "VIEW" && "${PULL_REQUEST_ID}" != "" ]]; then
     # show pull-request status
     #
 
-    echo ""
     gh pr view "${PULL_REQUEST_ID}" --json "${PARAMETERS}" --template "${TPL}{{tablerender}}"
-    echo ""
 
 fi
