@@ -162,8 +162,11 @@ if [[ "${ACTION}" == "MERGE" && "${PULL_REQUEST_ID}" != "" ]]; then
     print-cmd "gh pr merge \"${PULL_REQUEST_ID}\" --squash"
     gh pr merge "${PULL_REQUEST_ID}" --squash
 
-    print-cmd "git refork"
-    git refork
+    confirm "re-fork current branch?"
+    if [[ "$?" -eq 0 ]]; then
+        print-cmd "git refork"
+        git refork
+    fi
 
 fi
 
@@ -173,13 +176,8 @@ if [[ "${ACTION}" == "GO" && "${PULL_REQUEST_ID}" != "" ]]; then
     # open pull-request
     #
 
-    PULL_REQUEST_URL=$( gh pr view "${PULL_REQUEST_ID}" --json url --template '{{ .url }}' )   
-    if [[ "${PULL_REQUEST_URL}" == "" ]]; then        
-        print-warning "could not find pull-request url!"
-        exit 1
-    fi
-
-    xdg-open "${PULL_REQUEST_URL}"
+    print-cmd "gh pr view --web"
+    gh pr view --web
 
 fi
 
