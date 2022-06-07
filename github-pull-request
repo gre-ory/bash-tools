@@ -55,7 +55,7 @@ fi
 # consistency
 #
 
-if [[ "${ACTION}" != "VIEW_ALL" && "${PULL_REQUEST_ID}" == "" ]]; then
+if [[ "${ACTION}" != "VIEW_ALL" && "${ACTION}" != "CREATE" && "${PULL_REQUEST_ID}" == "" ]]; then
     PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
     if [[ ! "${PULL_REQUEST_ID}" =~ [0-9]+ ]]; then
         print-warning "pull-request does not exist for current branch!"        
@@ -188,5 +188,8 @@ if [[ "${ACTION}" == "VIEW" && "${PULL_REQUEST_ID}" != "" ]]; then
     #
 
     gh pr view "${PULL_REQUEST_ID}" --json "${PARAMETERS}" --template "${TPL}{{tablerender}}"
+    if [[ "$( gh pr view --json mergeStateStatus --template '{{ .mergeStateStatus }}' )" != "CLEAN" ]]; then
+        gh pr checks | grep 'https' | sed 's/https.*//' | sed 's/ci\/circleci: /   /' | awk '{ print "\t" $2 "\t" $1 }'
+    fi
 
 fi

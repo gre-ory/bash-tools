@@ -19,8 +19,8 @@ git s
 STASH="0"
 if [[ "$( git s | nb-line )" != "0" ]]; then
     STASH="1"
-    print-cmd "git stash"
-    git stash
+    print-cmd "git stash -u"
+    git stash -u
 fi
 
 print-cmd "git checkout ${CURRENT_PARENT}"
