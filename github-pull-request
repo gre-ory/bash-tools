@@ -95,8 +95,125 @@ fi
 # template
 #
 
-PARAMETERS="number,title,author,closed,mergeable,reviewDecision,mergeStateStatus"
-TPL='{{ $cValue:= "OPEN" }}{{ $cColor:= "green" }}{{ if ( eq .closed true ) }}{{ $cValue = "CLOSED" }}{{ $cColor = "red" }}{{end}}{{ $mColor:= "red" }}{{ if ( eq .mergeable "MERGEABLE" ) }}{{ $mColor = "green" }}{{end}}{{ $rColor:= "red" }}{{ if ( eq .reviewDecision "APPROVED" ) }}{{ $rColor = "green" }}{{end}}{{ if ( eq .reviewDecision "REVIEW_REQUIRED" ) }}{{ $rColor = "yellow" }}{{end}}{{ $sColor:= "red" }}{{ if ( eq .mergeStateStatus "CLEAN" ) }}{{ $sColor = "green" }}{{ end }}{{ if ( eq .mergeStateStatus "BEHIND" ) }}{{ $sColor = "yellow" }}{{end}}{{tablerow ( .number | printf " #%v" | autocolor "blue" ) ( .title | truncate 75 | autocolor "cyan" ) ( .author.login | truncate 25 ) ( $cValue | autocolor $cColor ) ( .mergeStateStatus | autocolor $sColor ) ( .mergeable | autocolor $mColor ) ( .reviewDecision | autocolor $rColor ) }}'
+PARAMETERS_VIEW_ALL="number,title,author,closed,mergeable,reviewDecision,mergeStateStatus"
+PARAMETERS_VIEW="number,title,author,closed,mergeable,reviewDecision,mergeStateStatus,statusCheckRollup"
+# TPL='{{ $cValue:= "OPEN" }}{{ $cColor:= "green" }}{{ if ( eq .closed true ) }}{{ $cValue = "CLOSED" }}{{ $cColor = "red" }}{{end}}{{ $mColor:= "red" }}{{ if ( eq .mergeable "MERGEABLE" ) }}{{ $mColor = "green" }}{{end}}{{ $rColor:= "red" }}{{ if ( eq .reviewDecision "APPROVED" ) }}{{ $rColor = "green" }}{{end}}{{ if ( eq .reviewDecision "REVIEW_REQUIRED" ) }}{{ $rColor = "yellow" }}{{end}}{{ $sColor:= "red" }}{{ if ( eq .mergeStateStatus "CLEAN" ) }}{{ $sColor = "green" }}{{ end }}{{ if ( eq .mergeStateStatus "BEHIND" ) }}{{ $sColor = "yellow" }}{{end}}{{tablerow ( .number | printf " #%v" | autocolor "blue" ) ( .title | truncate 75 | autocolor "cyan" ) ( .author.login | truncate 25 ) ( $cValue | autocolor $cColor ) ( .mergeStateStatus | autocolor $sColor ) ( .mergeable | autocolor $mColor ) ( .reviewDecision | autocolor $rColor ) }}'
+
+#
+# helper
+#
+
+function format_pull_request() {
+    
+    JSON="${1}"
+    SHOW_CHECKS="${2:-1}"
+    # print-debug "json: ${JSON}"
+
+    PR_VALUES=$( echo ${JSON} | jq -r '[ .number, .title, .author?.login, .closed, .mergeStateStatus, .mergeable, .reviewDecision ] | join( "|" )' )
+    
+    PR_NUMBER=$( echo ${PR_VALUES} | print-1 '|' )
+    PR_NUMBER="${PR_NUMBER}                                                 "
+    PR_NUMBER="${PR_NUMBER:0:6}" 
+    PR_NUMBER="$( color blue "#${PR_NUMBER}" )"
+    
+    PR_TITLE=$( echo ${PR_VALUES} | print-2 '|' )
+    PR_TITLE="${PR_TITLE}                                                  "
+    PR_TITLE="${PR_TITLE:0:50}" 
+    PR_TITLE=$( color blue-light "${PR_TITLE}" )
+    
+    PR_AUTHOR=$( echo ${PR_VALUES} | print-3 '|' )
+    PR_AUTHOR="${PR_AUTHOR}                                                 "
+    PR_AUTHOR="${PR_AUTHOR:0:20}" 
+    
+    PR_CLOSED=$( echo ${PR_VALUES} | print-4 '|' )
+    if [[ "${PR_CLOSED}" == "true" ]]; then
+        PR_CLOSED_COLOR="orange"
+        PR_CLOSED="CLOSED"
+        CLOSED="1"
+    else
+        PR_CLOSED_COLOR="green"
+        PR_CLOSED="OPEN"
+        CLOSED="0"
+    fi
+    PR_CLOSED="$( to-lower "${PR_CLOSED}" )                                                 "
+    PR_CLOSED="${PR_CLOSED:0:10}"
+    if [[ "${PR_CLOSED_COLOR}" != "" ]]; then
+        PR_CLOSED=$( color "${PR_CLOSED_COLOR}" "${PR_CLOSED}" ) 
+    fi
+    
+    PR_MERGE_STATE=$( echo ${PR_VALUES} | print-5 '|' )
+    if [[ "${PR_MERGE_STATE}" == "CLEAN" ]]; then
+        PR_MERGE_STATE_COLOR="green"
+        CLEAN="1"
+    elif [[ "${PR_MERGE_STATE}" == "UNKNOWN" ]]; then
+        PR_MERGE_STATE_COLOR="gray"
+        CLEAN="0"
+    elif [[ "${PR_MERGE_STATE}" == "DIRTY" ]]; then
+        PR_MERGE_STATE_COLOR="orange"
+        CLEAN="0"
+    fi
+    PR_MERGE_STATE="$( to-lower "${PR_MERGE_STATE}" )                                                 "
+    PR_MERGE_STATE="${PR_MERGE_STATE:0:10}"
+    if [[ "${PR_MERGE_STATE_COLOR}" != "" ]]; then
+        PR_MERGE_STATE=$( color "${PR_MERGE_STATE_COLOR}" "${PR_MERGE_STATE}" ) 
+    fi 
+    
+    PR_MERGEABLE=$( echo ${PR_VALUES} | print-6 '|' )
+    if [[ "${PR_MERGEABLE}" == "MERGEABLE" ]]; then
+        PR_MERGEABLE_COLOR="green"
+    elif [[ "${PR_MERGEABLE}" == "UNKNOWN" ]]; then
+        PR_MERGEABLE_COLOR="gray"
+    elif [[ "${PR_MERGEABLE}" == "CONFLICTING" ]]; then
+        PR_MERGEABLE_COLOR="red"
+        PR_MERGEABLE="CONFLICT"
+    fi
+    PR_MERGEABLE="$( to-lower "${PR_MERGEABLE}" )                                                 "
+    PR_MERGEABLE="${PR_MERGEABLE:0:10}"
+    if [[ "${PR_MERGEABLE_COLOR}" != "" ]]; then
+        PR_MERGEABLE=$( color "${PR_MERGEABLE_COLOR}" "${PR_MERGEABLE}" ) 
+    fi  
+    
+    PR_REVIEW=$( echo ${PR_VALUES} | print-7 '|' )
+    if [[ "${PR_REVIEW}" == "APPROVED" ]]; then
+        PR_REVIEW_COLOR="green"
+    elif [[ "${PR_REVIEW}" == "REVIEW_REQUIRED" ]]; then
+        PR_REVIEW_COLOR="orange"
+        PR_REVIEW="REQUIRED"
+    elif [[ "${PR_REVIEW}" == "CHANGES_REQUESTED" ]]; then
+        PR_REVIEW_COLOR="red"
+    fi
+    PR_REVIEW="$( to-lower "${PR_REVIEW}" | tr '_' ' ' )                                                 "
+    PR_REVIEW="${PR_REVIEW:0:20}"
+    if [[ "${PR_REVIEW_COLOR}" != "" ]]; then
+        PR_REVIEW=$( color "${PR_REVIEW_COLOR}" "${PR_REVIEW}" ) 
+    fi   
+    
+    if [[ "${CLOSED}" == "1" ]]; then
+        print-ok "${PR_NUMBER} ${PR_TITLE} @ ${PR_AUTHOR} state: ${PR_CLOSED}"
+        SHOW_CHECKS="0"
+    elif [[ "${CLEAN}" == "1" ]]; then
+        print-ok "${PR_NUMBER} ${PR_TITLE} @ ${PR_AUTHOR} state: ${PR_MERGE_STATE}"
+        SHOW_CHECKS="0"
+    else
+        print-ko "${PR_NUMBER} ${PR_TITLE} @ ${PR_AUTHOR} state: ${PR_MERGE_STATE}    mergeable: ${PR_MERGEABLE}    review: ${PR_REVIEW}"
+    fi
+
+    if [[ ${SHOW_CHECKS} == "1" ]]; then
+        IFS=$'\n'
+        for CHECK_VALUES in $( echo ${JSON} | jq -r '.statusCheckRollup?[] | [ .context, .state ] | join( "|" )' ); do
+            # print-debug "values: ${CHECK_VALUES}"
+            CHECK_NAME=$( echo ${CHECK_VALUES} | print-1 '|' | sed 's/ci\/circleci: //' )
+            CHECK_STATE=$( echo ${CHECK_VALUES} | print-2 '|' )
+            if [[ "${CHECK_STATE}" == "SUCCESS" ]]; then
+                print-ok " - ${CHECK_NAME}"
+            else
+                print-ko " - ${CHECK_NAME}"
+            fi
+        done
+        IFS=$' \t\n'
+    fi
+
+} 
 
 #
 # execute
@@ -108,7 +225,13 @@ if [[ "${ACTION}" == "VIEW_ALL" && "${PULL_REQUEST_ID}" == "" ]]; then
     # list all pull requests
     #
 
-    gh pr list --json "${PARAMETERS}" --template "{{range .}}${TPL}{{end}}{{tablerender}}"
+    # gh pr list --json "${PARAMETERS}" --template "{{range .}}${TPL}{{end}}{{tablerender}}"
+
+    IFS=$'\n'
+    for PR_JSON in $( gh pr list --json "${PARAMETERS_VIEW_ALL}" | jq -c '.[]' ); do
+        format_pull_request "${PR_JSON}" "0"
+    done
+    IFS=$' \t\n'
 
 fi
 
@@ -132,7 +255,7 @@ if [[ "${ACTION}" == "CREATE" && "${PULL_REQUEST_ID}" == "" ]]; then
 
     print-new-line
 
-    confirm "create pull-request with title \"${LAST_COMMIT}\"?"
+    confirm "use title \"${LAST_COMMIT}\"?"
     if [[ "$?" -eq 0 ]]; then
 
         print-cmd "gh pr create --title \"${LAST_COMMIT}\" --body \"\""
@@ -187,9 +310,13 @@ if [[ "${ACTION}" == "VIEW" && "${PULL_REQUEST_ID}" != "" ]]; then
     # show pull-request status
     #
 
-    gh pr view "${PULL_REQUEST_ID}" --json "${PARAMETERS}" --template "${TPL}{{tablerender}}"
-    if [[ "$( gh pr view --json mergeStateStatus --template '{{ .mergeStateStatus }}' )" != "CLEAN" ]]; then
-        gh pr checks | grep 'https' | sed 's/https.*//' | sed 's/ci\/circleci: /   /' | awk '{ print "\t" $2 "\t" $1 }'
-    fi
+    PR_JSON=$( gh pr view "${PULL_REQUEST_ID}" --json "${PARAMETERS_VIEW}" | jq -c '.' )
+    format_pull_request "${PR_JSON}" "1"
+
+    # gh pr view "${PULL_REQUEST_ID}" --json "${PARAMETERS}" --template "${TPL}{{tablerender}}"
+    # PR_STATE=$( gh pr view --json mergeStateStatus --template '{{ .mergeStateStatus }}' )
+    # if [[ "${PR_STATE}" != "CLEAN" && "${PR_STATE}" != "UNKNOWN" ]]; then
+    #     gh pr checks | grep 'https' | sed 's/https.*//' | sed 's/ci\/circleci: /   /' | awk '{ print "\t" $2 "\t" $1 }'
+    # fi
 
 fi
