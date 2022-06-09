@@ -145,6 +145,9 @@ function format_pull_request() {
     if [[ "${PR_MERGE_STATE}" == "CLEAN" ]]; then
         PR_MERGE_STATE_COLOR="green"
         CLEAN="1"
+    elif [[ "${PR_MERGE_STATE}" == "BLOCKED" || "${PR_MERGE_STATE}" == "UNSTABLE" ]]; then
+        PR_MERGE_STATE_COLOR="orange"
+        CLEAN="0"
     elif [[ "${PR_MERGE_STATE}" == "UNKNOWN" ]]; then
         PR_MERGE_STATE_COLOR="gray"
         CLEAN="0"
@@ -200,14 +203,16 @@ function format_pull_request() {
 
     if [[ ${SHOW_CHECKS} == "1" ]]; then
         IFS=$'\n'
-        for CHECK_VALUES in $( echo ${JSON} | jq -r '.statusCheckRollup?[] | [ .context, .state ] | join( "|" )' ); do
+        for CHECK_VALUES in $( echo ${JSON} | jq -r '.statusCheckRollup // [] | .[] | [ .context // "", .state // "" ] | join( "|" )' ); do
             # print-debug "values: ${CHECK_VALUES}"
             CHECK_NAME=$( echo ${CHECK_VALUES} | print-1 '|' | sed 's/ci\/circleci: //' )
             CHECK_STATE=$( echo ${CHECK_VALUES} | print-2 '|' )
             if [[ "${CHECK_STATE}" == "SUCCESS" ]]; then
-                print-ok " - ${CHECK_NAME}"
+                print-ok " - ${CHECK_NAME}: $( color green $( to-lower "${CHECK_STATE}" ) )"
+            elif [[ "${CHECK_STATE}" == "FAILURE" ]]; then
+                print-ko " - ${CHECK_NAME}: $( color red $( to-lower "${CHECK_STATE}" ) )"
             else
-                print-ko " - ${CHECK_NAME}"
+                print-status "yellow" "*" " - ${CHECK_NAME}: $( color yellow $( to-lower "${CHECK_STATE}" ) )"
             fi
         done
         IFS=$' \t\n'
