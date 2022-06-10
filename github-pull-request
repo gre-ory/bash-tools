@@ -264,7 +264,7 @@ if [[ "${ACTION}" == "CREATE" && "${PULL_REQUEST_ID}" == "" ]]; then
     if [[ "$?" -eq 0 ]]; then
 
         print-cmd "gh pr create --title \"${LAST_COMMIT}\" --body \"\""
-        gh pr create --title "${LAST_COMMIT}" --body \"\"
+        gh pr create --title "${LAST_COMMIT}" --body ""
         
         ACTION="VIEW"
         PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
