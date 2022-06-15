@@ -25,79 +25,43 @@ if [[ "${1}" =~ [0-9]+ ]]; then
 fi
 
 ACTION="VIEW"
-if [[ "${1}" == "all" ]]; then
-    ACTION="VIEW_ALL"
+
+if [[ "${1}" == "view" || "${1}" == "v" ]]; then
+    ACTION="VIEW"
     shift
 fi
 
-if [[ "${1}" == "create" ]]; then
+if [[ "${1}" == "list" || "${1}" == "l" ]]; then
+    ACTION="LIST"
+    shift
+fi
+
+if [[ "${1}" == "create" || "${1}" == "c" ]]; then
     ACTION="CREATE"
     shift
 fi
 
-if [[ "${1}" == "merge" ]]; then
+if [[ "${1}" == "merge" || "${1}" == "m" ]]; then
     ACTION="MERGE"
     shift
 fi
 
-if [[ "${1}" == "go" ]]; then
-    ACTION="GO"
-
-    if [[ "$( command -v xdg-open )" == "" ]]; then
-        print-error "missing xdg-open!"
-        exit 1
-    fi
-
+if [[ "${1}" == "watch" || "${1}" == "w" ]]; then
+    ACTION="WATCH"
     shift
 fi
 
-#
-# consistency
-#
-
-if [[ "${ACTION}" != "VIEW_ALL" && "${ACTION}" != "CREATE" && "${PULL_REQUEST_ID}" == "" ]]; then
-    PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
-    if [[ ! "${PULL_REQUEST_ID}" =~ [0-9]+ ]]; then
-        print-warning "pull-request does not exist for current branch!"        
-        PULL_REQUEST_ID=""
-
-        confirm "do you want to create one?"
-        if [[ "$?" -eq 0 ]]; then
-            ACTION="CREATE"
-        else
-            ACTION="VIEW_ALL"
-        fi
-    fi
-fi
-
-if [[ "${PULL_REQUEST_ID}" != "" ]]; then
-    PULL_REQUEST_VALUES=$( gh pr view "${PULL_REQUEST_ID}" --json number,closed,url --template '{{ .number }},{{ .closed }},{{ .url }}' )
-    PULL_REQUEST_CLOSED=$( echo ${PULL_REQUEST_VALUES} | print-2 , )
-    PULL_REQUEST_URL=$( echo ${PULL_REQUEST_VALUES} | print-3 , )
-fi
-
-if [[ "${ACTION}" == "MERGE" && "${PULL_REQUEST_CLOSED}" == "true" ]]; then
-    print-warning "pull-request already merged!"
-    ACTION="VIEW" 
-fi
-
-if [[ "${ACTION}" == "CREATE" && "${PULL_REQUEST_ID}" != "" ]]; then
-    if [[ "${PULL_REQUEST_CLOSED}" == "true" ]]; then
-        # allow to re-create a new one
-        PULL_REQUEST_ID=""
-    else
-        print-warning "pull-request #${PULL_REQUEST_ID} already created!" 
-        ACTION="VIEW"
-    fi
+if [[ "${1}" == "go" || "${1}" == "g" ]]; then
+    ACTION="GO"
+    shift
 fi
 
 #
 # template
 #
 
-PARAMETERS_VIEW_ALL="number,title,author,closed,mergeable,reviewDecision,mergeStateStatus"
+PARAMETERS_LIST="number,title,author,closed,mergeable,reviewDecision,mergeStateStatus"
 PARAMETERS_VIEW="number,title,author,closed,mergeable,reviewDecision,mergeStateStatus,statusCheckRollup"
-# TPL='{{ $cValue:= "OPEN" }}{{ $cColor:= "green" }}{{ if ( eq .closed true ) }}{{ $cValue = "CLOSED" }}{{ $cColor = "red" }}{{end}}{{ $mColor:= "red" }}{{ if ( eq .mergeable "MERGEABLE" ) }}{{ $mColor = "green" }}{{end}}{{ $rColor:= "red" }}{{ if ( eq .reviewDecision "APPROVED" ) }}{{ $rColor = "green" }}{{end}}{{ if ( eq .reviewDecision "REVIEW_REQUIRED" ) }}{{ $rColor = "yellow" }}{{end}}{{ $sColor:= "red" }}{{ if ( eq .mergeStateStatus "CLEAN" ) }}{{ $sColor = "green" }}{{ end }}{{ if ( eq .mergeStateStatus "BEHIND" ) }}{{ $sColor = "yellow" }}{{end}}{{tablerow ( .number | printf " #%v" | autocolor "blue" ) ( .title | truncate 75 | autocolor "cyan" ) ( .author.login | truncate 25 ) ( $cValue | autocolor $cColor ) ( .mergeStateStatus | autocolor $sColor ) ( .mergeable | autocolor $mColor ) ( .reviewDecision | autocolor $rColor ) }}'
 
 #
 # helper
@@ -224,7 +188,7 @@ function format_pull_request() {
 # execute
 #
 
-if [[ "${ACTION}" == "VIEW_ALL" && "${PULL_REQUEST_ID}" == "" ]]; then
+if [[ "${ACTION}" == "LIST" ]]; then
 
     #
     # list all pull requests
@@ -233,95 +197,169 @@ if [[ "${ACTION}" == "VIEW_ALL" && "${PULL_REQUEST_ID}" == "" ]]; then
     # gh pr list --json "${PARAMETERS}" --template "{{range .}}${TPL}{{end}}{{tablerender}}"
 
     IFS=$'\n'
-    for PR_JSON in $( gh pr list --json "${PARAMETERS_VIEW_ALL}" | jq -c '.[]' ); do
+    for PR_JSON in $( gh pr list --json "${PARAMETERS_LIST}" | jq -c '.[]' ); do
         format_pull_request "${PR_JSON}" "0"
     done
     IFS=$' \t\n'
 
 fi
 
-if [[ "${ACTION}" == "CREATE" && "${PULL_REQUEST_ID}" == "" ]]; then
-    
-    MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
-    # print-info "main branch: ${MAIN_BRANCH}"
+if [[ "${ACTION}" == "CREATE" ]]; then
 
-    # print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s | %cn' \"HEAD...origin/${MAIN_BRANCH}\""
-    print-info "commits:"
-    TMP_FILE=$( mktemp --suffix="-commits.txt" )
-    git --no-pager log --oneline --no-merges --pretty="%s" "HEAD...origin/${MAIN_BRANCH}" | tee ${TMP_FILE} | awk '{ print " " $0 }'
+    #
+    # check if pull-request is already open
+    #
 
-    if [[ "$( nb-line ${TMP_FILE} )" == "0" ]]; then
-        print-warning "commits not found!"
-        exit 1
+    if [[ "${PULL_REQUEST_ID}" != "" ]]; then
+        PULL_REQUEST_CLOSED=$( gh pr view "${PULL_REQUEST_ID}" --json closed --template '{{ .closed }}' 2> /dev/null )
+    else
+        PULL_REQUEST_CLOSED=$( gh pr view --json closed --template '{{ .closed }}' 2> /dev/null )
     fi
-    
-    LAST_COMMIT=$( cat ${TMP_FILE} | head -n 1 )
-    rm -f ${TMP_FILE}
 
-    print-new-line
-
-    confirm "use title \"${LAST_COMMIT}\"?"
-    if [[ "$?" -eq 0 ]]; then
-
-        print-cmd "gh pr create --title \"${LAST_COMMIT}\" --body \"\""
-        gh pr create --title "${LAST_COMMIT}" --body ""
+    if [[ "${PULL_REQUEST_CLOSED}" == "false" ]]; then
         
+        print-error "pull-request already open!"
         ACTION="VIEW"
-        PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
-    
+
     else
     
-        print-cmd "gh pr create"
-        gh pr create
+        MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
+        # print-info "main branch: ${MAIN_BRANCH}"
 
-        ACTION="VIEW"
-        PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
-    
-    fi    
+        # print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s | %cn' \"HEAD...origin/${MAIN_BRANCH}\""
+        print-info "commits:"
+        TMP_FILE=$( mktemp --suffix="-commits.txt" )
+        git --no-pager log --oneline --no-merges --pretty="%s" "HEAD...origin/${MAIN_BRANCH}" | tee ${TMP_FILE} | awk '{ print " " $0 }'
 
-fi
+        if [[ "$( nb-line ${TMP_FILE} )" == "0" ]]; then
+            print-warning "commits not found!"
+            exit 1
+        fi
+        
+        LAST_COMMIT=$( cat ${TMP_FILE} | head -n 1 )
+        rm -f ${TMP_FILE}
 
-if [[ "${ACTION}" == "MERGE" && "${PULL_REQUEST_ID}" != "" ]]; then
+        print-new-line
 
-    #
-    # merge pull-request
-    #
+        confirm "use title \"${LAST_COMMIT}\"?"
+        if [[ "$?" -eq 0 ]]; then
 
-    print-cmd "gh pr merge \"${PULL_REQUEST_ID}\" --squash"
-    gh pr merge "${PULL_REQUEST_ID}" --squash
+            print-cmd "gh pr create --title \"${LAST_COMMIT}\" --body \"\""
+            gh pr create --title "${LAST_COMMIT}" --body ""
+            
+            ACTION="VIEW"
+            PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
+        
+        else
+        
+            print-cmd "gh pr create"
+            gh pr create
 
-    confirm "re-fork current branch?"
-    if [[ "$?" -eq 0 ]]; then
-        print-cmd "git refork"
-        git refork
+            ACTION="VIEW"
+            PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
+        
+        fi   
+
     fi
 
 fi
 
-if [[ "${ACTION}" == "GO" && "${PULL_REQUEST_ID}" != "" ]]; then
+if [[ "${ACTION}" == "MERGE" ]]; then
+
+    #
+    # check if pull-request is already closed
+    #
+
+    if [[ "${PULL_REQUEST_ID}" != "" ]]; then
+        PULL_REQUEST_CLOSED=$( gh pr view "${PULL_REQUEST_ID}" --json closed --template '{{ .closed }}' 2> /dev/null )
+    else
+        PULL_REQUEST_CLOSED=$( gh pr view --json closed --template '{{ .closed }}' 2> /dev/null )
+    fi
+
+    if [[ "${PULL_REQUEST_CLOSED}" == "" ]]; then
+        print-error "missing pull-request!"
+        exit 1
+    fi
+
+    if [[ "${PULL_REQUEST_CLOSED}" == "true" ]]; then
+        
+        print-error "pull-request already closed!"
+        ACTION="VIEW"
+
+    else
+
+        #
+        # merge pull-request
+        #
+
+        if [[ "${PULL_REQUEST_ID}" != "" ]]; then
+            print-cmd "gh pr merge \"${PULL_REQUEST_ID}\" --squash"
+            gh pr merge "${PULL_REQUEST_ID}" --squash
+        else
+            print-cmd "gh pr merge --squash"
+            gh pr merge --squash
+        fi
+
+        #
+        # re-fork current branch
+        #
+
+        confirm "re-fork current branch?"
+        if [[ "$?" -eq 0 ]]; then
+            print-cmd "git refork"
+            git refork
+        fi
+    fi
+fi
+
+if [[ "${ACTION}" == "WATCH" ]]; then
+
+    #
+    # watch pull-request
+    #
+
+    if [[ "${PULL_REQUEST_ID}" != "" ]]; then
+        print-cmd "gh pr checks \"${PULL_REQUEST_ID}\" --watch"
+        gh pr checks "${PULL_REQUEST_ID}" --watch
+    else
+        print-cmd "gh pr checks --watch"
+        gh pr checks --watch
+    fi
+
+fi
+
+if [[ "${ACTION}" == "GO" ]]; then
 
     #
     # open pull-request
     #
 
-    print-cmd "gh pr view --web"
-    gh pr view --web
+    if [[ "${PULL_REQUEST_ID}" != "" ]]; then
+        print-cmd "gh pr view \"${PULL_REQUEST_ID}\" --web"
+        gh pr view "${PULL_REQUEST_ID}" --web
+    else
+        print-cmd "gh pr view --web"
+        gh pr view --web
+    fi
 
 fi
 
-if [[ "${ACTION}" == "VIEW" && "${PULL_REQUEST_ID}" != "" ]]; then
+if [[ "${ACTION}" == "VIEW" ]]; then
 
     #
     # show pull-request status
     #
 
-    PR_JSON=$( gh pr view "${PULL_REQUEST_ID}" --json "${PARAMETERS_VIEW}" | jq -c '.' )
-    format_pull_request "${PR_JSON}" "1"
-
-    # gh pr view "${PULL_REQUEST_ID}" --json "${PARAMETERS}" --template "${TPL}{{tablerender}}"
-    # PR_STATE=$( gh pr view --json mergeStateStatus --template '{{ .mergeStateStatus }}' )
-    # if [[ "${PR_STATE}" != "CLEAN" && "${PR_STATE}" != "UNKNOWN" ]]; then
-    #     gh pr checks | grep 'https' | sed 's/https.*//' | sed 's/ci\/circleci: /   /' | awk '{ print "\t" $2 "\t" $1 }'
-    # fi
-
+    if [[ "${PULL_REQUEST_ID}" != "" ]]; then
+        PR_JSON=$( gh pr view "${PULL_REQUEST_ID}" --json "${PARAMETERS_VIEW}" 2> /dev/null | jq -c '.' )
+    else
+        PR_JSON=$( gh pr view --json "${PARAMETERS_VIEW}" 2> /dev/null | jq -c '.' )
+    fi
+    if [[ "${PR_JSON}" == "" ]]; then
+        print-warning "missing pull-request!"
+        exit 1
+    else
+        format_pull_request "${PR_JSON}" "1"
+    fi
+    
 fi

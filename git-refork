@@ -2,14 +2,14 @@
 
 print-cmd "git head"
 CURRENT_BRANCH=$( git head )
-echo "${CURRENT_BRANCH}"
+print-info "current branch: ${CURRENT_BRANCH}"
 
-print-cmd "git parent"
-CURRENT_PARENT=$( git parent )
-echo "${CURRENT_PARENT}"
+print-cmd "git branch --all | grep 'origin/HEAD' | print-n -1 '/'"
+MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
+print-info "main branch: ${MAIN_BRANCH}"
 
-if [[ "${CURRENT_BRANCH}" == "${CURRENT_PARENT}" ]]; then
-    print-error "current branch '${CURRENT_BRANCH}' is not a fork!" 
+if [[ "${CURRENT_BRANCH}" == "${MAIN_BRANCH}" ]]; then
+    print-error "already on main branch '${MAIN_BRANCH}'!" 
     exit 1
 fi
 
@@ -23,8 +23,8 @@ if [[ "$( git s | nb-line )" != "0" ]]; then
     git stash -u
 fi
 
-print-cmd "git checkout ${CURRENT_PARENT}"
-git checkout "${CURRENT_PARENT}"
+print-cmd "git checkout ${MAIN_BRANCH}"
+git checkout "${MAIN_BRANCH}"
 
 print-cmd "git download"
 git download

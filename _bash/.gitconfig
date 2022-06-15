@@ -20,12 +20,13 @@
     delete               = branch -D 
                        
     what                 = rev-parse --abbrev-ref
-                       
+
+    main                 = !( git branch --all | grep 'origin/HEAD' | awk -F '/' '{ print $NF }' )                           
     parent               = !( git check-parent && ( git what @{u} 2> /dev/null | sed 's|origin/||' ) )        
     head                 = !( git check-head   && ( git what HEAD 2> /dev/null | sed 's|origin/||' ) )
     source               = !( git check-parent && ( echo 'origin/'$( git parent ) ) ) 
     target               = !( git check-head   && ( echo 'origin/'$( git head   ) ) )  
-                       
+
     check-parent         = !( git what @{u} 2> /dev/null > /dev/null )
     check-head           = !( git what HEAD 2> /dev/null > /dev/null )
     check-source         = !( git check-parent && git what $( git source ) 2> /dev/null > /dev/null )
@@ -35,12 +36,13 @@
     assert-head          = !( git check-head   || ( echo '[error] unknonw head: '$( git head ) && exit 1 ) )
     assert-source        = !( git check-source || ( echo '[error] unknown source!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
     assert-target        = !( git check-target || ( echo '[error] unknown target: '$( git target ) && exit 1 ) )
-                       
+
+    show-main            = !echo ' main   : '$( git main )                   
     show-source          = !echo ' source : '$( git source )
     show-parent          = !echo ' parent : '$( git parent )
     show-head            = !echo ' head   : '$( git head   )$( git check-head   || echo ' ( unknown ) ' )
     show-target          = !echo ' target : '$( git target )$( git check-target || echo ' ( unknown ) ' )
-    ref                  = !( git show-source && git show-parent && git show-head && git show-target ) 
+    ref                  = !( git show-main && git show-source && git show-parent && git show-head && git show-target ) 
     
     echo-cmd             = !sh -c 'echo "$(tput bold) $(tput setaf 4)$(date +'%H:%M:%S') $(tput setaf 5)$0 $(tput setaf 6)$@$(tput sgr0)"'
     
