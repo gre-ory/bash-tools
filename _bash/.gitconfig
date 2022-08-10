@@ -5,13 +5,16 @@
 
     last-message         = !( git log --pretty=\"%s\" --decorate=no -1 HEAD )
     lm                   = !( git last-message )
-    amend                = !sh -c 'git commit -m \"$(git last-message)\" --amend'
+    amend-added          = !sh -c 'git commit -m \"$(git last-message)\" --amend'
+    amend                = !sh -c 'git commit -m \"$(git last-message)\" --amend -a'
 
     draft-message        = !( echo "[DRAFT]$( git last-message )" )
-    draft                = !sh -c 'git commit -m \"$(git draft-message)\" --amend'
+    draft-added          = !sh -c 'git commit -m \"$(git draft-message)\" --amend'
+    draft                = !sh -c 'git commit -m \"$(git draft-message)\" --amend -a'
 
     undraft-message      = !( git last-message | sed 's|\\[DRAFT\\]||' )
-    undraft              = !sh -c 'git commit -m \"$(git undraft-message)\" --amend'
+    undraft-added        = !sh -c 'git commit -m \"$(git undraft-message)\" --amend'
+    undraft              = !sh -c 'git commit -m \"$(git undraft-message)\" --amend -a'
 
     conflict             = !git diff --name-only --diff-filter=U
     
@@ -88,6 +91,7 @@
     to                   = !( git target-out )
 
     f                    = fetch
+    fo                   = fetch -q origin 
     fq                   = fetch -q
     
     check-fetch-parent   = !( git check-parent )

@@ -22,15 +22,23 @@ print-step "find previous version"
 print-cmd "git fetch origin"
 git fetch origin
 
-print-cmd "gh release list | grep 'Latest' | print-3 '\\t'"
-PREVIOUS_VERSION=$( gh release list | grep 'Latest' | print-3 '\t' )
+print-cmd "gh release list -L 10 | grep 'Latest' | print-3 '\\t'"
+PREVIOUS_VERSION=$( gh release list -L 10 | grep 'Latest' | print-3 '\t' )
 PREVIOUS_REVISION=${PREVIOUS_VERSION}
 if [[ "${PREVIOUS_VERSION}" == "" ]]; then
-    PREVIOUS_VERSION="v0.0.0"
+    print-warning "not able to fetch latest version!"
+    confirm "continue with v0.0.0?"
+    if [[ "$?" -ne 0 ]]; then
+        print-new-line
+        exit 1
+    fi
+    PREVIOUS_VERSION="v0.0.0"    
     PREVIOUS_REVISION=$( git log --reverse --oneline | head -n 1 | print-1 )    
 fi
-
 print-info "previous version: ${PREVIOUS_VERSION}"
+if [[ "${PREVIOUS_REVISION}" != "${PREVIOUS_VERSION}" ]]; then
+    print-info "previous revision: ${PREVIOUS_REVISION}"
+fi
 
 #
 # build release notes

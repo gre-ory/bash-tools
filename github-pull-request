@@ -115,7 +115,7 @@ function format_pull_request() {
     elif [[ "${PR_MERGE_STATE}" == "UNKNOWN" ]]; then
         PR_MERGE_STATE_COLOR="gray"
         CLEAN="0"
-    elif [[ "${PR_MERGE_STATE}" == "DIRTY" ]]; then
+    elif [[ "${PR_MERGE_STATE}" == "DIRTY" || "${PR_MERGE_STATE}" == "BEHIND" ]]; then
         PR_MERGE_STATE_COLOR="orange"
         CLEAN="0"
     fi
@@ -157,13 +157,12 @@ function format_pull_request() {
     
     if [[ "${CLOSED}" == "1" ]]; then
         print-ok "${PR_NUMBER} ${PR_TITLE} @ ${PR_AUTHOR} state: ${PR_CLOSED}"
-        SHOW_CHECKS="0"
     elif [[ "${CLEAN}" == "1" ]]; then
         print-ok "${PR_NUMBER} ${PR_TITLE} @ ${PR_AUTHOR} state: ${PR_MERGE_STATE}"
-        SHOW_CHECKS="0"
     else
         print-ko "${PR_NUMBER} ${PR_TITLE} @ ${PR_AUTHOR} state: ${PR_MERGE_STATE}    mergeable: ${PR_MERGEABLE}    review: ${PR_REVIEW}"
     fi
+    SHOW_CHECKS="0"
 
     if [[ ${SHOW_CHECKS} == "1" ]]; then
         IFS=$'\n'
