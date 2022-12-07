@@ -4,12 +4,16 @@ print-cmd "git head"
 CURRENT_BRANCH=$( git head )
 print-info "current branch: ${CURRENT_BRANCH}"
 
-print-cmd "git branch --all | grep 'origin/HEAD' | print-n -1 '/'"
-MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
-print-info "main branch: ${MAIN_BRANCH}"
+print-cmd "git parent"
+SOURCE_BRANCH=$( git parent )
+if [[ "${SOURCE_BRANCH}" == "" ]]; then
+    print-cmd "git main"
+    SOURCE_BRANCH=$( git main )
+fi
+print-info "source branch: ${SOURCE_BRANCH}"
 
-if [[ "${CURRENT_BRANCH}" == "${MAIN_BRANCH}" ]]; then
-    print-error "already on main branch '${MAIN_BRANCH}'!" 
+if [[ "${CURRENT_BRANCH}" == "${SOURCE_BRANCH}" ]]; then
+    print-error "already on source branch '${SOURCE_BRANCH}'!" 
     exit 1
 fi
 
@@ -23,8 +27,8 @@ if [[ "$( git s | nb-line )" != "0" ]]; then
     git stash -u
 fi
 
-print-cmd "git checkout ${MAIN_BRANCH}"
-git checkout "${MAIN_BRANCH}"
+print-cmd "git checkout ${SOURCE_BRANCH}"
+git checkout "${SOURCE_BRANCH}"
 
 print-cmd "git download"
 git download

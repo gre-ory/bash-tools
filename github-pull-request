@@ -221,14 +221,22 @@ if [[ "${ACTION}" == "CREATE" ]]; then
         ACTION="VIEW"
 
     else
-    
-        MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
-        # print-info "main branch: ${MAIN_BRANCH}"
 
-        # print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s | %cn' \"HEAD...origin/${MAIN_BRANCH}\""
+        TARGET_BRANCH="${1}"
+        if [[ "${TARGET_BRANCH}" == "" ]]; then
+            print-cmd "git parent"
+            TARGET_BRANCH=$( git parent )
+        fi
+        if [[ "${TARGET_BRANCH}" == "" ]]; then
+            print-cmd "git main"
+            TARGET_BRANCH=$( git main )
+        fi
+        print-info "target branch: ${TARGET_BRANCH}"
+
+        # print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s | %cn' \"HEAD...origin/${TARGET_BRANCH}\""
         print-info "commits:"
         TMP_FILE=$( mktemp --suffix="-commits.txt" )
-        git --no-pager log --oneline --no-merges --pretty="%s" "HEAD...origin/${MAIN_BRANCH}" | tee ${TMP_FILE} | awk '{ print " " $0 }'
+        git --no-pager log --oneline --no-merges --pretty="%s" "HEAD...origin/${TARGET_BRANCH}" | tee ${TMP_FILE} | awk '{ print " " $0 }'
 
         if [[ "$( nb-line ${TMP_FILE} )" == "0" ]]; then
             print-warning "commits not found!"
@@ -243,16 +251,16 @@ if [[ "${ACTION}" == "CREATE" ]]; then
         confirm "use title \"${LAST_COMMIT}\"?"
         if [[ "$?" -eq 0 ]]; then
 
-            print-cmd "gh pr create --title \"${LAST_COMMIT}\" --body \"\""
-            gh pr create --title "${LAST_COMMIT}" --body ""
+            print-cmd "gh pr create --base \"${TARGET_BRANCH}\" --title \"${LAST_COMMIT}\" --body \"\""
+            gh pr create --base "${TARGET_BRANCH}" --title "${LAST_COMMIT}" --body ""
             
             ACTION="VIEW"
             PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
         
         else
         
-            print-cmd "gh pr create"
-            gh pr create
+            print-cmd "gh pr create --base \"${TARGET_BRANCH}\""
+            gh pr create --base "${TARGET_BRANCH}"
 
             ACTION="VIEW"
             PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
@@ -294,9 +302,17 @@ if [[ "${ACTION}" == "MERGE" ]]; then
         if [[ "${PULL_REQUEST_ID}" != "" ]]; then
             print-cmd "gh pr merge \"${PULL_REQUEST_ID}\" --squash"
             gh pr merge "${PULL_REQUEST_ID}" --squash
+            if [[ "$?" -ne 0 ]]; then
+                print-warning "merge failed!"
+                exit 1
+            fi
         else
             print-cmd "gh pr merge --squash"
             gh pr merge --squash
+            if [[ "$?" -ne 0 ]]; then
+                print-warning "merge failed!"
+                exit 1
+            fi
         fi
 
         #

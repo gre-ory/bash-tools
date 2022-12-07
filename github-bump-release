@@ -15,6 +15,50 @@ if [[ "$( command -v gh )" == "" ]]; then
 fi
 
 #
+# find branch to be bumped
+#
+
+BUMP_BRANCH="${1}"
+if [[ "${BUMP_BRANCH}" != "" ]]; then
+    print-cmd "git branch --all | grep 'origin/${BUMP_BRANCH}' | print-n -1 '/'"
+    BUMP_BRANCH=$( git branch --all | grep "origin/${BUMP_BRANCH}" | print-n -1 '/' )
+    if [[ "${BUMP_BRANCH}" == "" ]]; then
+        print-warning "unknown branch ${1}! >>> fallback to main branch"
+    fi
+fi
+print-cmd "git parent"
+PARENT_BRANCH=$( git parent )
+print-cmd "git main"
+MAIN_BRANCH=$( git main )
+if [[ "${MAIN_BRANCH}" == "" ]]; then
+    MAIN_BRANCH="${PARENT_BRANCH}"
+fi
+if [[ "${MAIN_BRANCH}" == "${PARENT_BRANCH}" ]]; then
+    BUMP_BRANCH="${MAIN_BRANCH}"
+else
+    print-new-line
+    print-question "Would you like to bump? \n\n (p) parent branch >>> ${PARENT_BRANCH} \n (m) main branch >>> ${MAIN_BRANCH} \n\n bump branch ? "
+    read -n 1 -r -s
+    if [[ $REPLY =~ ^[p]$ ]]; then
+        echo  "P >>> $( color green ${PARENT_BRANCH} )"
+        BUMP_BRANCH="${PARENT_BRANCH}"
+    elif [[ $REPLY =~ ^[m]$ ]]; then
+        echo  "m >>> $( color green ${MAIN_BRANCH} )"
+        BUMP_BRANCH="${MAIN_BRANCH}"
+    else
+        echo "$REPLY >>> $( color orange '???' )"
+        print-new-line
+        exit 0
+    fi
+fi
+
+if [[ "${BUMP_BRANCH}" == "" ]]; then
+    print-cmd "git parent"
+    BUMP_BRANCH=$( git parent )
+fi
+print-info "bump branch: ${BUMP_BRANCH}"
+
+#
 # fetch previous release
 #
 
@@ -22,8 +66,17 @@ print-step "find previous version"
 print-cmd "git fetch origin"
 git fetch origin
 
-print-cmd "gh release list -L 10 | grep 'Latest' | print-3 '\\t'"
-PREVIOUS_VERSION=$( gh release list -L 10 | grep 'Latest' | print-3 '\t' )
+print-cmd "git tag --sort=committerdate --merged origin/${BUMP_BRANCH} | tail -1"
+LATEST_TAG=$( git tag --sort=committerdate --merged origin/${BUMP_BRANCH} | tail -1 )
+print-info "latest tag: ${LATEST_TAG}"
+
+print-cmd "gh release list -L 20 | grep \"${LATEST_TAG}\" | tail -1 | print-3 '\\t'"
+PREVIOUS_VERSION=$( gh release list -L 20 | grep "${LATEST_TAG}" | tail -1 | print-3 '\t' )
+if [[ "${PREVIOUS_VERSION}" == "" ]]; then
+    print-warning "previous version not found! >>> fallback to latest one"
+    print-cmd "gh release list -L 20 | grep \"Latest\" | print-3 '\\t'"
+    PREVIOUS_VERSION=$( gh release list -L 20 | grep "Latest" | print-3 '\t' )
+fi
 PREVIOUS_REVISION=${PREVIOUS_VERSION}
 if [[ "${PREVIOUS_VERSION}" == "" ]]; then
     print-warning "not able to fetch latest version!"
@@ -45,19 +98,17 @@ fi
 #
 
 print-step "build release notes"
-print-cmd "git branch --all | grep 'origin/HEAD' | print-n -1 '/'"
-MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
-print-info "main branch: ${MAIN_BRANCH}"
+print-info "bump branch: ${BUMP_BRANCH}"
 
 RELEASE_NOTES=$( mktemp --suffix="-releases-notes.md" )
-print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s' \"${PREVIOUS_REVISION}...origin/${MAIN_BRANCH}\" > ${RELEASE_NOTES}"
-git --no-pager log --oneline --no-merges --pretty=" * %s" "${PREVIOUS_REVISION}...origin/${MAIN_BRANCH}" > ${RELEASE_NOTES}
+print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s' \"${PREVIOUS_REVISION}...origin/${BUMP_BRANCH}\" > ${RELEASE_NOTES}"
+git --no-pager log --oneline --no-merges --pretty=" * %s" "${PREVIOUS_REVISION}...origin/${BUMP_BRANCH}" > ${RELEASE_NOTES}
 
 print-info "release notes:"
 cat ${RELEASE_NOTES}
 
 if [[ "$( nb-line ${RELEASE_NOTES} )" == "0" ]]; then
-    print-warning "nothing to bump, since no commit found between ${PREVIOUS_REVISION} and origin/${MAIN_BRANCH}!"
+    print-warning "nothing to bump, since no commit found between ${PREVIOUS_REVISION} and origin/${BUMP_BRANCH}!"
     print-new-line
     rm -f ${RELEASE_NOTES}
     exit 0
@@ -77,7 +128,7 @@ if [[ "${MINOR_VERSION}" == "" ]]; then
     MINOR_VERSION="0"
 fi
 
-PATCH_VERSION=$( echo ${PREVIOUS_VERSION} | sed 's/^v//' | print-3 . )
+PATCH_VERSION=$( echo ${PREVIOUS_VERSION} | sed 's/^v//' | print-n -1 . )
 if [[ "${PATCH_VERSION}" == "" ]]; then 
     PATCH_VERSION="0"
 fi
@@ -88,7 +139,7 @@ NEXT_MAJOR_VERSION="v$(( ${MAJOR_VERSION} + 1 )).0.0"
 NEXT_MINOR_VERSION="v${MAJOR_VERSION}.$(( ${MINOR_VERSION} + 1 )).0"
 # print-info "next minor version: ${NEXT_MINOR_VERSION}"
 
-NEXT_PATCH_VERSION="v${MAJOR_VERSION}.${MINOR_VERSION}.$(( ${PATCH_VERSION} + 1 ))"
+NEXT_PATCH_VERSION="$( echo ${PREVIOUS_VERSION} | sed s/\.${PATCH_VERSION}$// ).$(( ${PATCH_VERSION} + 1 ))"
 # print-info "next patch version: ${NEXT_PATCH_VERSION}"
 
 print-new-line

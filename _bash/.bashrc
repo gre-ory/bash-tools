@@ -28,7 +28,7 @@ function e() {
     env | grep -i "${1}"
 }
 function f() {
-    find -name "*rc*" | sed 's/^\.\///'
+    find -name "*$1*" | sed 's/^\.\///'
 }
 function h() {
     history | grep -i "${1}"

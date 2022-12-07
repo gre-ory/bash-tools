@@ -19,7 +19,7 @@ if [[ "${NB}" -gt 0 ]]; then
         git s
 
         LAST_COMMIT_ID=$( git log --pretty="%h" -1 HEAD )
-        MAIN_BRANCH=$( git branch --all | grep 'origin/HEAD' | print-n -1 '/' )
+        MAIN_BRANCH=$( git main )
         print-cmd "git branch --remotes --contains \"${LAST_COMMIT_ID}\" | grep \"origin/${MAIN_BRANCH}\""
         LAST_COMMIT_ON_MAIN_BRANCH=$( git branch --remotes --contains "${LAST_COMMIT_ID}" | grep "origin/${MAIN_BRANCH}" )
         if [[ "${LAST_COMMIT_ON_MAIN_BRANCH}" != "" ]]; then

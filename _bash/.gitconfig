@@ -136,6 +136,7 @@
     up                   = !git upload
     force-upload         = !( git echo-cmd 'git fetch -p -q origin' && git fetch -p -q origin && git echo-cmd 'git push --force origin ' 'HEAD' && git push --force origin HEAD )
     fup                  = !git force-upload
+    fa                   = !( git amend && git force-upload )
     sync                 = !( echo "" && git echo-cmd 'git download' && git download && echo "" && git echo-cmd 'git upload' && git upload && git fio )    
 
     reset-last           = !( git echo-cmd 'git reset --soft HEAD~1' && git reset --soft HEAD~1 )
