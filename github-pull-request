@@ -274,6 +274,19 @@ fi
 if [[ "${ACTION}" == "MERGE" ]]; then
 
     #
+    # check for uncommited changes
+    #
+
+    if [[ "$( git s | nb-line )" != "0" ]]; then
+        print-warning "Uncommited changes!"
+        git s
+        confirm "do you want to continue?"
+        if [[ "$?" -ne 0 ]]; then
+            exit 0
+        fi
+    fi
+
+    #
     # check if pull-request is already closed
     #
 

@@ -1,0 +1,11 @@
+# .gitconfig.work
+
+[user]
+email = "gregory.valigiani@amadeus.com"
+name = "Gregory VALIGIANI"
+
+[github]
+user = "gvaligiani"
+
+[core]
+sshCommand = "ssh -i ~/.ssh/id_ed25519"

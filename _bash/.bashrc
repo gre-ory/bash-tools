@@ -14,8 +14,20 @@ function current_branch() {
     fi
 }
 
-# export PS1=' \e[1;34m\t\e[0m :: \e[33m\u@\h\e[32m :: \w\a \e[35m$(current_branch)\e[32m> \e[0m'
-export PS1=' \e[1;34m\t\e[0m [   ] \e[33m\u:\e[32m \w\a\e[35m$(current_branch)\e[32m > \e[0m'
+export PS1=' \[\e[1;34m\]\t\[\e[0m\] [   ] \[\e[33m\]\u:\[\e[0m\] \[\e[32m\]\w\[\e[0m\]\[\e[35m\]$(current_branch)\[\e[0m\] > '
+
+#
+# export display
+#
+
+# WSL2 ( not working )
+# export DISPLAY=$( hostname ).local:0
+# export DISPLAY=:0
+# export DISPLAY=$( host `hostname --long` | print-n -1 ):0
+# export DISPLAY=$( ip route list default | print-3 ):0.0
+# # export DISPLAY=$( grep -m 1 nameserver /etc/resolv.conf | print-2 ):0.0
+# export LIBGL_ALWAYS_INDIRECT=1
+# export DISPLAY=$( route.exe print | grep 0.0.0.0 | head -1 | print-4 ):0.0
 
 #
 # alias
@@ -34,8 +46,19 @@ function h() {
     history | grep -i "${1}"
 }
 alias l="ls -Al"
-function p() {
+function path() {
     echo ${PATH} | split-lines ':' | grep -i "${1}"
+}
+function p() {
+    REALPATH=$( realpath ${PWD} )
+    if [[ "${PWD}" == ${REALPATH} ]]; then
+        echo "${PWD}"
+    else
+        echo "${PWD} $( color purple ":: ${REALPATH}" )"
+    fi
+}
+function w() {
+    type -a "${1}"
 }
 
 alias grep='grep --color'
@@ -55,3 +78,5 @@ alias pa="_ping amadeus.com"
 alias bump="github-bump-release"
 alias pr="github-pull-request"
 alias prs="github-pull-request all"
+
+alias unbuffer='stdbuf -o0'

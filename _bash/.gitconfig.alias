@@ -1,3 +1,4 @@
+
 [alias]
     
     last                 = !git log -1 HEAD
@@ -20,6 +21,7 @@
     
     set-parent           = "!f() { git branch --set-upstream-to="$1"; }; f"
     fork                 = checkout --track -b
+    fork-remote          = "!f() { git checkout --track -b "$1" origin/"$1"; }; f"
     delete               = branch -D 
                        
     what                 = rev-parse --abbrev-ref
@@ -148,6 +150,8 @@
     inc                  = !( git-include )
     refork               = !( git-refork )
     rf                   = !( git refork )
+
+    repo                 = !( git remote -v | grep origin | head -n 1 | print-2 | print-n -1 '/' | sed 's|\\.git$||' )
     
     alias                = "!git config -l | grep alias | cut -c 7- | sort"
     a                    = !( git alias )

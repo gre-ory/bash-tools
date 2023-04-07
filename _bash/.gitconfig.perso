@@ -1,0 +1,11 @@
+# .gitconfig.perso
+
+[user]
+email = "gregory.valigiani@gmail.com"
+name = "gre_ory"
+
+[github]
+user = "gre-ory"
+
+[core]
+sshCommand = "ssh -i ~/.ssh/perso_gmail_ed25519"

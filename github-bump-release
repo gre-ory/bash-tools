@@ -66,16 +66,16 @@ print-step "find previous version"
 print-cmd "git fetch origin"
 git fetch origin
 
-print-cmd "git tag --sort=committerdate --merged origin/${BUMP_BRANCH} | tail -1"
-LATEST_TAG=$( git tag --sort=committerdate --merged origin/${BUMP_BRANCH} | tail -1 )
+print-cmd "git tag --sort=committerdate --merged origin/${BUMP_BRANCH} | egrep 'v[0-9]+\.[0-9]+\.[0-9]+' | tail -1"
+LATEST_TAG=$( git tag --sort=committerdate --merged origin/${BUMP_BRANCH} | egrep 'v[0-9]+\.[0-9]+\.[0-9]+' | tail -1 )
 print-info "latest tag: ${LATEST_TAG}"
 
 print-cmd "gh release list -L 20 | grep \"${LATEST_TAG}\" | tail -1 | print-3 '\\t'"
 PREVIOUS_VERSION=$( gh release list -L 20 | grep "${LATEST_TAG}" | tail -1 | print-3 '\t' )
 if [[ "${PREVIOUS_VERSION}" == "" ]]; then
     print-warning "previous version not found! >>> fallback to latest one"
-    print-cmd "gh release list -L 20 | grep \"Latest\" | print-3 '\\t'"
-    PREVIOUS_VERSION=$( gh release list -L 20 | grep "Latest" | print-3 '\t' )
+    print-cmd "gh release list -L 20 | egrep 'v[0-9]+\.[0-9]+\.[0-9]+' | grep \"Latest\" | print-3 '\\t'"
+    PREVIOUS_VERSION=$( gh release list -L 20 | egrep 'v[0-9]+\.[0-9]+\.[0-9]+' | grep "Latest" | print-3 '\t' )
 fi
 PREVIOUS_REVISION=${PREVIOUS_VERSION}
 if [[ "${PREVIOUS_VERSION}" == "" ]]; then
