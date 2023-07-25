@@ -305,6 +305,25 @@ if [[ "${ACTION}" == "MERGE" ]]; then
     fi
 
     #
+    # check for unpushed commits
+    #
+
+    print-info "checking for unpushed commits..."
+    TMP_FILE=$( mktemp --suffix="-unpushed.txt" )
+    git log "$( git target )..$( git head )" --oneline | tee ${TMP_FILE}
+    NB_UNPUSHED=$( cat ${TMP_FILE} | nb-line )
+    rm -f ${TMP_FILE}
+
+    if [[ "${NB_UNPUSHED}" != "0" ]]; then
+        print-warning "Unpushed commits!"
+        gum confirm --default=0 " Do you want to continue? "
+        if [[ "$?" -ne 0 ]]; then
+            print-warning "Merge skipped!"
+            exit 0
+        fi
+    fi
+
+    #
     # check if pull-request is already closed
     #
 
