@@ -14,6 +14,11 @@ if [[ "$( command -v gh )" == "" ]]; then
     exit 1
 fi
 
+if [[ "$( command -v gum )" == "" ]]; then
+    print-error "missing gum!"
+    exit 1
+fi
+
 #
 # args
 #
@@ -244,15 +249,19 @@ if [[ "${ACTION}" == "CREATE" ]]; then
         fi
         
         LAST_COMMIT=$( cat ${TMP_FILE} | head -n 1 )
+
+        NO_COMMIT_TITLE="<other>"
+        echo "${NO_COMMIT_TITLE}" >> ${TMP_FILE}
+
+        COMMIT_TITLE=$( cat ${TMP_FILE} | gum choose )
         rm -f ${TMP_FILE}
 
-        print-new-line
-
         confirm "use title \"${LAST_COMMIT}\"?"
-        if [[ "$?" -eq 0 ]]; then
+        if [[ "${COMMIT_TITLE}" != "${NO_COMMIT_TITLE}" ]]; then
 
-            print-cmd "gh pr create --base \"${TARGET_BRANCH}\" --title \"${LAST_COMMIT}\" --body \"\""
-            gh pr create --base "${TARGET_BRANCH}" --title "${LAST_COMMIT}" --body ""
+            print-cmd "gh pr create --base \"${TARGET_BRANCH}\" --title \"${COMMIT_TITLE}\" --body \"\""
+            exit 1
+            gh pr create --base "${TARGET_BRANCH}" --title "${COMMIT_TITLE}" --body ""
             
             ACTION="VIEW"
             PULL_REQUEST_ID=$( gh pr status --json number --template '{{ .currentBranch.number }}' )
@@ -260,6 +269,7 @@ if [[ "${ACTION}" == "CREATE" ]]; then
         else
         
             print-cmd "gh pr create --base \"${TARGET_BRANCH}\""
+            exit 1
             gh pr create --base "${TARGET_BRANCH}"
 
             ACTION="VIEW"

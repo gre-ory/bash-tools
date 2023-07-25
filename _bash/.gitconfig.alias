@@ -19,10 +19,10 @@
 
     conflict             = !git diff --name-only --diff-filter=U
     
-    set-parent           = "!f() { git branch --set-upstream-to="$1"; }; f"
+    set-parent           = "!f() { git echo-cmd 'git branch --set-upstream-to="'$1'"' && git branch --set-upstream-to="$1"; }; f"
     fork                 = checkout --track -b
-    fork-remote          = "!f() { git checkout --track -b "$1" origin/"$1"; }; f"
-    delete               = branch -D 
+    fork-remote          = "!f() { git echo-cmd 'git fetch -q origin' && git fetch -q origin && git echo-cmd 'git checkout --track -b "'$1'" origin/"'$1'"' && git checkout --track -b "$1" origin/"$1"; }; f"
+    delete               = branch -D
                        
     what                 = rev-parse --abbrev-ref
 
@@ -92,6 +92,8 @@
     target-out           = !( git assert-source && git assert-target && git fetch -q origin && git ls $(git source)..$(git target) )
     to                   = !( git target-out )
 
+    co                   = checkout
+
     f                    = fetch
     fo                   = fetch -q origin 
     fq                   = fetch -q
@@ -140,6 +142,8 @@
     fup                  = !git force-upload
     fa                   = !( git amend && git force-upload )
     sync                 = !( echo "" && git echo-cmd 'git download' && git download && echo "" && git echo-cmd 'git upload' && git upload && git fio )    
+
+    sync-parent          = !( git echo-cmd 'git fetch origin '$( git parent )':'$( git parent )'' && git fetch origin $( git parent ):$( git parent ) )
 
     reset-last           = !( git echo-cmd 'git reset --soft HEAD~1' && git reset --soft HEAD~1 )
     rl                   = !( git reset-last )
