@@ -238,29 +238,23 @@ if [[ "${ACTION}" == "CREATE" ]]; then
         fi
         print-info "target branch: ${TARGET_BRANCH}"
 
-        # print-cmd "git --no-pager log --oneline --no-merges --pretty=' \* %s | %cn' \"HEAD...origin/${TARGET_BRANCH}\""
-        print-info "commits:"
         TMP_FILE=$( mktemp --suffix="-commits.txt" )
-        git --no-pager log --oneline --no-merges --pretty="%s" "HEAD...origin/${TARGET_BRANCH}" | tee ${TMP_FILE} | awk '{ print " " $0 }'
+        git --no-pager log --oneline --no-merges --pretty="%s" "HEAD...origin/${TARGET_BRANCH}" > ${TMP_FILE}
 
         if [[ "$( nb-line ${TMP_FILE} )" == "0" ]]; then
             print-warning "commits not found!"
             exit 1
         fi
         
-        LAST_COMMIT=$( cat ${TMP_FILE} | head -n 1 )
-
-        NO_COMMIT_TITLE="<other>"
+        NO_COMMIT_TITLE="( define own title )"
         echo "${NO_COMMIT_TITLE}" >> ${TMP_FILE}
 
-        COMMIT_TITLE=$( cat ${TMP_FILE} | gum choose )
+        COMMIT_TITLE=$( cat ${TMP_FILE} | gum choose --header=" Select commit title: " )
         rm -f ${TMP_FILE}
 
-        confirm "use title \"${LAST_COMMIT}\"?"
         if [[ "${COMMIT_TITLE}" != "${NO_COMMIT_TITLE}" ]]; then
 
             print-cmd "gh pr create --base \"${TARGET_BRANCH}\" --title \"${COMMIT_TITLE}\" --body \"\""
-            exit 1
             gh pr create --base "${TARGET_BRANCH}" --title "${COMMIT_TITLE}" --body ""
             
             ACTION="VIEW"
@@ -269,7 +263,6 @@ if [[ "${ACTION}" == "CREATE" ]]; then
         else
         
             print-cmd "gh pr create --base \"${TARGET_BRANCH}\""
-            exit 1
             gh pr create --base "${TARGET_BRANCH}"
 
             ACTION="VIEW"
@@ -290,10 +283,7 @@ if [[ "${ACTION}" == "MERGE" ]]; then
     if [[ "$( git s | nb-line )" != "0" ]]; then
         print-warning "Uncommited changes!"
         git s
-        confirm "do you want to continue?"
-        if [[ "$?" -ne 0 ]]; then
-            exit 0
-        fi
+        gum confirm --default=0 " Do you want to continue? " || exit 0
     fi
 
     #
@@ -342,11 +332,8 @@ if [[ "${ACTION}" == "MERGE" ]]; then
         # re-fork current branch
         #
 
-        confirm "re-fork current branch?"
-        if [[ "$?" -eq 0 ]]; then
-            print-cmd "git refork"
-            git refork
-        fi
+        gum confirm "re-fork current branch?" && git refork
+        
     fi
 fi
 
