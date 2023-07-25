@@ -350,7 +350,11 @@ if [[ "${ACTION}" == "MERGE" ]]; then
         # re-fork current branch
         #
 
-        gum confirm --default=0 " Re-fork current branch?" && git refork
+        gum confirm --default=0 " Re-fork current branch?"
+        if [[ "$?" -eq 0 ]]; then
+            print-cmd "git refork"
+            git refork
+        fi
         
     fi
 fi

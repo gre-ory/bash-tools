@@ -39,7 +39,7 @@ git delete "${CURRENT_BRANCH}"
 print-cmd "git fork ${CURRENT_BRANCH}"
 git fork "${CURRENT_BRANCH}"
 
-gum confirm " Force push to remote?"
+gum confirm --default=0 " Force push to remote?"
 if [[ "$?" -eq 0 ]]; then
     print-cmd "git push --force origin HEAD"
     git push --force origin HEAD
