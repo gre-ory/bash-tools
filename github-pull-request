@@ -249,13 +249,15 @@ if [[ "${ACTION}" == "CREATE" ]]; then
             exit 1
         fi
         
-        NO_COMMIT_TITLE="( define own title )"
+        NO_COMMIT_TITLE="... (Other)"
         echo "${NO_COMMIT_TITLE}" >> ${TMP_FILE}
 
         COMMIT_TITLE=$( cat ${TMP_FILE} | gum choose --header=" Select commit title: " )
         rm -f ${TMP_FILE}
 
-        if [[ "${COMMIT_TITLE}" != "${NO_COMMIT_TITLE}" ]]; then
+        if [[ "${COMMIT_TITLE}" == "" ]]; then
+            exit 1
+        elif [[ "${COMMIT_TITLE}" != "${NO_COMMIT_TITLE}" ]]; then
 
             print-cmd "gh pr create --base \"${TARGET_BRANCH}\" --title \"${COMMIT_TITLE}\" --body \"\""
             gh pr create --base "${TARGET_BRANCH}" --title "${COMMIT_TITLE}" --body ""
