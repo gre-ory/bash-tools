@@ -160,7 +160,6 @@ if [[ "${NEXT_VERSION}" == "${UNDEFINED_VERSION}" ]]; then
     confirm "create release ${NEXT_VERSION}" || exit 1
 fi
 print-info "next version: ${NEXT_VERSION}"
-exit 1
 
 #
 # create release
