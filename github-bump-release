@@ -14,6 +14,13 @@ if [[ "$( command -v gh )" == "" ]]; then
     exit 1
 fi
 
+if [[ "$( command -v gum )" == "" ]]; then
+    print-error "missing gum!"
+    exit 1
+fi
+
+print-header "bump version"
+
 #
 # find branch to be bumped
 #
@@ -118,6 +125,8 @@ fi
 # bump version
 #
 
+print-step "select next version"
+
 MAJOR_VERSION=$( echo ${PREVIOUS_VERSION} | sed 's/^v//' | print-1 . )
 if [[ "${MAJOR_VERSION}" == "" ]]; then
     MAJOR_VERSION="0"
@@ -142,24 +151,16 @@ NEXT_MINOR_VERSION="v${MAJOR_VERSION}.$(( ${MINOR_VERSION} + 1 )).0"
 NEXT_PATCH_VERSION="$( echo ${PREVIOUS_VERSION} | sed s/\.${PATCH_VERSION}$// ).$(( ${PATCH_VERSION} + 1 ))"
 # print-info "next patch version: ${NEXT_PATCH_VERSION}"
 
-print-new-line
-print-question "Would you like to bump? \n\n (M) Major version >>> ${NEXT_MAJOR_VERSION} \n (m) minor version >>> ${NEXT_MINOR_VERSION} \n (p) patch version >>> ${NEXT_PATCH_VERSION} \n\n next version ? "
-read -n 1 -r -s
-if [[ $REPLY =~ ^[M]$ ]]; then
-    echo  "M >>> $( color green ${NEXT_MAJOR_VERSION} )"
-    NEXT_VERSION="${NEXT_MAJOR_VERSION}"
-elif [[ $REPLY =~ ^[m]$ ]]; then
-    echo  "m >>> $( color green ${NEXT_MINOR_VERSION} )"
-    NEXT_VERSION="${NEXT_MINOR_VERSION}"
-elif [[ $REPLY =~ ^[p]$ ]]; then
-    echo  "p >>> $( color green ${NEXT_PATCH_VERSION} )"
-    NEXT_VERSION="${NEXT_PATCH_VERSION}"
-else
-    echo "$REPLY >>> $( color orange '???' )"
-    print-new-line
-    rm -f ${RELEASE_NOTES}
-    exit 0
+UNDEFINED_VERSION="..."
+
+NEXT_VERSION=$( gum choose "${NEXT_MAJOR_VERSION} (Major)" "${NEXT_MINOR_VERSION} (Minor)" "${NEXT_PATCH_VERSION} (Patch)" "${UNDEFINED_VERSION} (Other)" )
+NEXT_VERSION=$( echo ${NEXT_VERSION} | print-1 )
+if [[ "${NEXT_VERSION}" == "${UNDEFINED_VERSION}" ]]; then
+    NEXT_VERSION=$( gum input --placeholder "Enter next version:" )
+    confirm "create release ${NEXT_VERSION}" || exit 1
 fi
+print-info "next version: ${NEXT_VERSION}"
+exit 1
 
 #
 # create release

@@ -1,8 +1,3 @@
 #!/bin/bash
 
-if [[ "${__INCLUDED__}" == "1" ]]; then
-	print-sub-step "$1"
-else
-	echo -e ""
-	echo -e $( color green " -------- $1 " )
-fi
+gum style " -------- $1" --margin="1 0 0 0" --foreground="#98C379"

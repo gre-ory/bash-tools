@@ -20,6 +20,7 @@
     conflict             = !git diff --name-only --diff-filter=U
     
     set-parent           = "!f() { git echo-cmd 'git branch --set-upstream-to="'$1'"' && git branch --set-upstream-to="$1"; }; f"
+    attach-to-main       = !( git set-parent $( git main ) )
     fork                 = checkout --track -b
     fork-remote          = "!f() { git echo-cmd 'git fetch -q origin' && git fetch -q origin && git echo-cmd 'git checkout --track -b "'$1'" origin/"'$1'"' && git checkout --track -b "$1" origin/"$1"; }; f"
     delete               = branch -D
@@ -159,3 +160,5 @@
     
     alias                = "!git config -l | grep alias | cut -c 7- | sort"
     a                    = !( git alias )
+
+    pr                   = !( ( gh pr list | cut -f1,2 | gum choose | cut -f1 | xargs gh pr checkout ) && git attach-to-main )
