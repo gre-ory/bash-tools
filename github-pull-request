@@ -36,6 +36,11 @@ if [[ "${1}" == "view" || "${1}" == "v" ]]; then
     shift
 fi
 
+if [[ "${1}" == "checkout" || "${1}" == "co" ]]; then
+    ACTION="CHECKOUT"
+    shift
+fi
+
 if [[ "${1}" == "list" || "${1}" == "l" ]]; then
     ACTION="LIST"
     shift
@@ -206,6 +211,11 @@ if [[ "${ACTION}" == "LIST" ]]; then
     done
     IFS=$' \t\n'
 
+fi
+
+if [[ "${ACTION}" == "CHECKOUT" ]]; then
+    gh pr list | cut -f1,2 | gum choose | cut -f1 | xargs gh pr checkout
+    git set-parent $( git main )
 fi
 
 if [[ "${ACTION}" == "CREATE" ]]; then

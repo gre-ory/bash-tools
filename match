@@ -1,0 +1,59 @@
+#!/bin/bash
+
+FIRST="0"
+if [[ "${1}" == "--first" ]]; then
+    FIRST="1"
+    shift
+fi
+
+SILENT="0"
+if [[ "${1}" == "--silent" ]]; then
+    SILENT="1"
+    shift
+fi
+
+PATTERN="${1}"
+if [[ "${PATTERN}" == "" ]]; then
+    print-error "missing match pattern!"
+    exit 1
+fi
+
+awk -v "pattern=${PATTERN}" -v "first=${FIRST}" -v "silent=${SILENT}" -F "${2:-\n}" '
+BEGIN {
+    nb_match = 0
+    matches=""
+}
+{
+    for ( i = 1 ; i <= NF ; i++ ) {
+        if ( $i ~ pattern ) {
+            nb_match++
+            # print "[debug] pattern:"pattern" first:"first" silent:"silent" nb_match:"nb_match" matches:"matches" $i:"$i > "/dev/stderr"
+            if ( first == 1 ) {
+                if ( nb_match == 1 ) {
+                    print $i
+                    matches=$i
+                    if ( silent == 1 ) {
+                        exit 0
+                    }
+                } else if ( nb_match < 5 ) {
+                    matches=matches" "$i
+                } else if ( nb_match == 5 ) {
+                    matches=matches"..."
+                }
+            } else {
+                print $i
+            }
+        }
+    }
+}
+END {
+    if ( silent == 0 ) {
+        if ( first == 1 && nb_match > 1 ) {
+            print " \033[0;33m[ ! ]\033[0m found "nb_match" matches for pattern \""pattern"\": "matches > "/dev/stderr"
+        }
+    }
+    if ( nb_match == 0 ) {
+        exit 1
+    }
+}
+'

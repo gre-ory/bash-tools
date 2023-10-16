@@ -80,9 +80,10 @@ print-info "latest tag: ${LATEST_TAG}"
 print-cmd "gh release list -L 20 | grep \"${LATEST_TAG}\" | tail -1 | print-3 '\\t'"
 PREVIOUS_VERSION=$( gh release list -L 20 | grep "${LATEST_TAG}" | tail -1 | print-3 '\t' )
 if [[ "${PREVIOUS_VERSION}" == "" ]]; then
-    print-warning "previous version not found! >>> fallback to latest one"
-    print-cmd "gh release list -L 20 | egrep 'v[0-9]+\.[0-9]+\.[0-9]+' | grep \"Latest\" | print-3 '\\t'"
-    PREVIOUS_VERSION=$( gh release list -L 20 | egrep 'v[0-9]+\.[0-9]+\.[0-9]+' | grep "Latest" | print-3 '\t' )
+    print-warning "latest tag not found within releases! >>> please select version to bump..."
+    LATEST_TAGS=$( git tag --sort=committerdate --merged origin/master | egrep  'v[0-9]+\.[0-9]+\.[0-9]+' | tail -n 20 )
+    LATEST_RELEASES=$( gh release list -L 20 | egrep 'v[0-9]+\.[0-9]+\.[0-9]+' | print-1 )
+    PREVIOUS_VERSION=$( ( ( echo ${LATEST_TAGS} | split-lines ) ; ( echo ${LATEST_RELEASES} | split-lines ) ) | sort -V -r | uniq | head -n 10 | gum choose )
 fi
 PREVIOUS_REVISION=${PREVIOUS_VERSION}
 if [[ "${PREVIOUS_VERSION}" == "" ]]; then
@@ -153,8 +154,11 @@ NEXT_PATCH_VERSION="$( echo ${PREVIOUS_VERSION} | sed s/\.${PATCH_VERSION}$// ).
 
 UNDEFINED_VERSION="..."
 
-NEXT_VERSION=$( gum choose "${NEXT_MAJOR_VERSION} (Major)" "${NEXT_MINOR_VERSION} (Minor)" "${NEXT_PATCH_VERSION} (Patch)" "${UNDEFINED_VERSION} (Other)" )
+NEXT_VERSION=$( gum choose "${NEXT_PATCH_VERSION} (Patch)" "${NEXT_MINOR_VERSION} (Minor)" "${NEXT_MAJOR_VERSION} (Major)" "${UNDEFINED_VERSION} (Other)" )
 NEXT_VERSION=$( echo ${NEXT_VERSION} | print-1 )
+if [[ "${NEXT_VERSION}" == "" ]]; then
+    exit 1
+fi
 if [[ "${NEXT_VERSION}" == "${UNDEFINED_VERSION}" ]]; then
     NEXT_VERSION=$( gum input --placeholder "Enter next version:" )
     confirm "create release ${NEXT_VERSION}" || exit 1

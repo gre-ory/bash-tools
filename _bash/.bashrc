@@ -22,7 +22,8 @@ export PS1=' \[\e[1;34m\]\t\[\e[0m\] [   ] \[\e[33m\]\u:\[\e[0m\] \[\e[32m\]\w\[
 
 # WSL2 ( not working )
 # export DISPLAY=$( hostname ).local:0
-# export DISPLAY=:0
+export DISPLAY=:0
+export DISPLAY=
 # export DISPLAY=$( host `hostname --long` | print-n -1 ):0
 # export DISPLAY=$( ip route list default | print-3 ):0.0
 # # export DISPLAY=$( grep -m 1 nameserver /etc/resolv.conf | print-2 ):0.0
@@ -80,3 +81,7 @@ alias pr="github-pull-request"
 alias prs="github-pull-request all"
 
 alias unbuffer='stdbuf -o0'
+
+function file-serve() {
+    python3 -m http.server ${1:-9090}
+}
