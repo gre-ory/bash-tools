@@ -1,0 +1,6 @@
+#!/bin/bash
+SELECTED_PID=$( top-cpu "${1:-10}" | gum choose | print-1 )
+if [[ "${SELECTED_PID}" != "" ]]; then
+    print-cmd "kill -9 ${SELECTED_PID}"
+    kill -9 "${SELECTED_PID}"
+fi

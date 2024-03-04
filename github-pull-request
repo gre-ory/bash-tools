@@ -223,6 +223,16 @@ if [[ "${ACTION}" == "CREATE" ]]; then
     print-header "pull-request create"
 
     #
+    # TA specific
+    #
+
+    helm-check-chart-version
+    if [[ "$?" != "0" ]]; then
+        print-warning "pull-request create SKIPPED!"
+        exit 1
+    fi
+
+    #
     # check if pull-request is already open
     #
 

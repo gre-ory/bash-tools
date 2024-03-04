@@ -1,0 +1,2 @@
+#!/bin/bash
+sed -r "s/\-*[^a-zA-Z0-9\-]+\-*/_/g" | trim "_"

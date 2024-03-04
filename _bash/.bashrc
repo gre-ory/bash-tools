@@ -8,7 +8,8 @@
 #
 
 function current_branch() {
-    BRANCH=$( git rev-parse --abbrev-ref HEAD 2> /dev/null | sed 's/.*\///g' )
+    # BRANCH=$( git rev-parse --abbrev-ref HEAD 2> /dev/null | sed 's/.*\///g' )
+    BRANCH=$( git rev-parse --abbrev-ref HEAD 2> /dev/null )
     if [[ "${BRANCH}" != "" ]]; then
         echo " (${BRANCH})"
     fi
@@ -29,6 +30,22 @@ export DISPLAY=
 # # export DISPLAY=$( grep -m 1 nameserver /etc/resolv.conf | print-2 ):0.0
 # export LIBGL_ALWAYS_INDIRECT=1
 # export DISPLAY=$( route.exe print | grep 0.0.0.0 | head -1 | print-4 ):0.0
+
+#
+# which
+#
+
+function which() {
+    typeset -f "$1"
+    alias | regex "alias $1=.*"
+    /usr/bin/which "$1"
+}
+
+#
+# git
+#
+
+export GIT_TMP_DIR="${HOME}/.tmp/git"
 
 #
 # alias
@@ -64,6 +81,7 @@ function w() {
 
 alias grep='grep --color'
 alias inc="git-include"
+alias lessr="less -R -\# 10"
 
 alias re=regex
 

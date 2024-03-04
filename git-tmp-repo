@@ -1,0 +1,65 @@
+#!/bin/bash
+
+# set -x
+
+if [[ "${GIT_TMP_DIR}" == "" ]]; then
+  >&2 print-error "missing GIT_TMP_DIR env variable!"
+  exit 1
+fi
+
+REPO=${1}
+BRANCH=${2:-master}
+
+if [[ "${REPO}" == "" ]]; then
+  >&2 print-error "missing repository!"
+  exit 1
+fi
+if [[ "${BRANCH}" == "" ]]; then
+  >&2 print-error "missing branch!"
+  exit 1
+fi
+
+CURRENT_DIR=$PWD
+REPO_DIR=$( basename ${REPO} )
+
+#
+# glone ( if needed )
+#
+
+if [[ ! -d ${GIT_TMP_DIR}/${REPO_DIR} ]]; then
+  if [[ ! -d ${GIT_TMP_DIR} ]]; then
+    >&2 print-cmd "mkdir -p ${GIT_TMP_DIR}"
+    mkdir -p ${GIT_TMP_DIR}
+  fi
+  >&2 print-cmd "cd ${GIT_TMP_DIR}"
+  cd ${GIT_TMP_DIR}
+  >&2 print-cmd "rm -rf ${REPO_DIR}"
+  rm -rf ${REPO_DIR}
+  >&2 print-cmd "git clone -q ${REPO} ${REPO_DIR}"
+  git clone -q ${REPO} ${REPO_DIR}
+
+  if [[ "$?" != "0" ]]; then
+    >&2 print-error "invalid repository ${REPO}!"
+    exit 1
+  fi
+
+fi
+
+# >&2 print-cmd "cd ${GIT_TMP_DIR}/${REPO_DIR}"
+cd ${GIT_TMP_DIR}/${REPO_DIR}
+
+git rev-parse --abbrev-ref origin/${BRANCH} > /dev/null 2> /dev/null
+if [[ "$?" != "0" ]]; then
+  >&2 print-error "unknown branch ${BRANCH}!"
+  exit 1
+fi
+
+>&2 print-cmd "git reset -q --hard \"origin/${BRANCH}\""
+git reset -q --hard "origin/${BRANCH}"
+
+REPO_DIR=${PWD}
+
+# >&2 print-cmd "cd ${CURRENT_DIR}"
+cd ${CURRENT_DIR}
+
+echo ${REPO_DIR}

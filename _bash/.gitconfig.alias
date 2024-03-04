@@ -165,3 +165,4 @@
     a                    = !( git alias )
 
     pr                   = !( ( gh pr list | cut -f1,2 | gum choose | cut -f1 | xargs gh pr checkout ) && git set-main )
+    switch               = !( git-switch )

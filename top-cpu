@@ -1,0 +1,2 @@
+#!/bin/bash
+ps --sort=-pcpu --no-headers -o pid,pcpu,comm,user -A | head -n ${1:-10}

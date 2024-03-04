@@ -1,0 +1,2 @@
+#!/bin/bash
+ps --sort=-pmem --no-headers -o pid,pmem,comm,user -A | head -n ${1:-10}
