@@ -1,0 +1,52 @@
+#!/bin/bash
+
+if [[ -z "${SLACK_WEBHOOK_URL}" ]]; then
+    print-error "missing variable SLACK_WEBHOOK_URL!"
+    exit 1
+fi
+
+if [[ "${1}" == "-t" || "${1}" == "--test" ]]; then
+    SLACK_CHANNEL="${SLACK_TEST_CHANNEL}"    
+    shift
+fi 
+if [[ -n "${SLACK_CHANNEL}" ]]; then
+    print-header "slack notification to channel ${SLACK_CHANNEL}"
+elif [[ -n "${SLACK_DEFAULT_CHANNEL_NAME}" ]]; then
+    print-header "slack notification to ${SLACK_DEFAULT_CHANNEL_NAME}"
+else 
+    print-header "slack notification to ${SLACK_DEFAULT_CHANNEL_NAME}"
+fi
+# SLACK_CHANNEL="${SLACK_TEST_CHANNEL}"
+
+SLACK_MESSAGE="${1}"
+if [[ -z "${SLACK_MESSAGE}" ]]; then
+    print-error "missing slack message!"
+    exit 1
+fi
+
+#
+# payload
+#
+
+PAYLOAD="{"
+if [[ -n "${SLACK_CHANNEL}" ]]; then
+    PAYLOAD="${PAYLOAD} channel: \$sc,"
+fi
+if [[ -n "${SLACK_USER_NAME}" ]]; then
+    PAYLOAD="${PAYLOAD} username: \$un,"
+fi
+if [[ -n "${SLACK_ICON_EMOJI}" ]]; then
+    PAYLOAD="${PAYLOAD} icon_emoji: \$ie,"
+elif [[ -n "${SLACK_USER_ICON}" ]]; then
+    PAYLOAD="${PAYLOAD} icon_url: \$ui,"
+fi
+PAYLOAD="${PAYLOAD} text: \$t}"
+
+PAYLOAD_FILE=$( mktemp )
+jq -n --arg sc "${SLACK_CHANNEL}" --arg un "${SLACK_USER_NAME}" --arg ie "${SLACK_ICON_EMOJI}" --arg ui "${SLACK_USER_ICON}" --arg t "${SLACK_MESSAGE}" "${PAYLOAD}" | sed 's|\\\\n|\\n|g' > ${PAYLOAD_FILE}
+
+print-cmd "curl -s -k -X POST ${SLACK_WEBHOOK_URL} --data \"@${PAYLOAD_FILE}\""
+cat ${PAYLOAD_FILE} | jq . 
+
+curl -s -k -X POST ${SLACK_WEBHOOK_URL} --data "@${PAYLOAD_FILE}" > /dev/null
+rm -f ${PAYLOAD_FILE}

@@ -18,6 +18,7 @@
     undraft              = !sh -c 'git commit -m \"$(git undraft-message)\" --amend -a'
 
     conflict             = !git diff --name-only --diff-filter=U
+    add-conflict         = !( git conflict | xargs git add )
     
     set-parent           = "!f() { git echo-cmd 'git branch --set-upstream-to="'$1'"' && git branch --set-upstream-to="$1"; }; f"
     set-main             = !( git assert-main && git set-parent "$( git main )" )
@@ -158,6 +159,8 @@
     inc                  = !( git-include )
     refork               = !( git-refork )
     rf                   = !( git refork )
+    sync-tag             = !( git-sync-tag )
+    push-tag             = !( git-push-tag )
 
     repo                 = !( git remote -v | grep origin | head -n 1 | print-2 | print-n -1 '/' | sed 's|\\.git$||' )
     
@@ -166,3 +169,16 @@
 
     pr                   = !( ( gh pr list | cut -f1,2 | gum choose | cut -f1 | xargs gh pr checkout ) && git set-main )
     switch               = !( git-switch )
+
+    align-to-head        = "!f() { git echo-cmd 'git fetch . '$( git head )':"'$1'"' && git fetch . $( git head ):"$1"; }; f"
+    
+    align-canary         = !( git align-to-head canary )
+    force-align-canary   = !( HEAD=$( git head ) && git echo-cmd 'git checkout canary' && git checkout canary && git echo-cmd 'git reset --hard '$HEAD'' && git reset --hard $HEAD && git echo-cmd 'git checkout '$HEAD'' && git checkout $HEAD )
+
+    push-canary          = !( git echo-cmd 'git push origin canary' && git push origin canary )
+    force-push-canary    = !( git echo-cmd 'git push --force origin canary' && git push --force origin canary )
+
+    sync-can             = !( git align-canary && git push-canary )
+    force-sync-can       = !( git force-align-canary && git force-push-canary )
+    can                  = !( git sync-can )
+    fcan                 = !( git force-sync-can )

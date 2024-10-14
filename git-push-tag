@@ -1,0 +1,11 @@
+#!/bin/bash
+
+if [[ "${1}" == "" ]]; then
+    print-error "missing tag name!"
+    exit 1
+fi
+
+TAG="${1}"
+
+print-cmd "git push origin tag ${TAG}"
+git push origin tag ${TAG}

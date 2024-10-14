@@ -96,9 +96,11 @@ alias pa="_ping amadeus.com"
 
 alias bump="github-bump-release"
 alias pr="github-pull-request"
-alias prs="github-pull-request all"
+alias prs="github-pull-request list"
 
 alias unbuffer='stdbuf -o0'
+
+alias cless="less --RAW-CONTROL-CHARS -\# 1"
 
 function file-serve() {
     python3 -m http.server ${1:-9090}
