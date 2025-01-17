@@ -44,16 +44,14 @@ if [[ "${MAIN_BRANCH}" == "${PARENT_BRANCH}" ]]; then
     BUMP_BRANCH="${MAIN_BRANCH}"
 else
     print-new-line
-    print-question "Would you like to bump? \n\n (p) parent branch >>> ${PARENT_BRANCH} \n (m) main branch >>> ${MAIN_BRANCH} \n\n bump branch ? "
-    read -n 1 -r -s
-    if [[ $REPLY =~ ^[p]$ ]]; then
-        echo  "P >>> $( color green ${PARENT_BRANCH} )"
+    REPLY=$( choose -h "Would you like to bump?" "parent branch >>> ${PARENT_BRANCH}" "main branch >>> ${MAIN_BRANCH}" )
+    if [[ $REPLY =~ ^parent ]]; then
+        print-info  "bump branch: $( color green ${PARENT_BRANCH} )"
         BUMP_BRANCH="${PARENT_BRANCH}"
-    elif [[ $REPLY =~ ^[m]$ ]]; then
-        echo  "m >>> $( color green ${MAIN_BRANCH} )"
+    elif [[ $REPLY =~ ^main ]]; then
+        print-info  "bump branch: $( color green ${MAIN_BRANCH} )"
         BUMP_BRANCH="${MAIN_BRANCH}"
     else
-        echo "$REPLY >>> $( color orange '???' )"
         print-new-line
         exit 0
     fi

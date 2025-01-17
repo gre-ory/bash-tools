@@ -1,11 +1,13 @@
 #!/bin/bash
 
+set -e
+
 print-cmd "git head"
 CURRENT_BRANCH=$( git head )
 print-info "current branch: ${CURRENT_BRANCH}"
 
 print-cmd "git parent"
-SOURCE_BRANCH=$( git parent )
+SOURCE_BRANCH=$( git parent || true )
 if [[ "${SOURCE_BRANCH}" == "" ]]; then
     print-cmd "git main"
     SOURCE_BRANCH=$( git main )
@@ -27,23 +29,33 @@ if [[ "$( git s | nb-line )" != "0" ]]; then
     git stash -u
 fi
 
+print-cmd "git fetch origin"
+git fetch origin
+
 print-cmd "git checkout ${SOURCE_BRANCH}"
 git checkout "${SOURCE_BRANCH}"
 
-print-cmd "git download"
-git download
+print-cmd "git reset --hard origin/${SOURCE_BRANCH}"
+git reset --hard origin/${SOURCE_BRANCH}
 
 print-cmd "git delete ${CURRENT_BRANCH}"
 git delete "${CURRENT_BRANCH}"
 
+print-cmd "git ls-remote --heads origin refs/heads/${CURRENT_BRANCH}"
+if [[ "$( git ls-remote --heads origin refs/heads/${CURRENT_BRANCH} )" != "" ]]; then
+    confirm "delete remote branch ${CURRENT_BRANCH}"
+    print-cmd "git push origin --delete ${CURRENT_BRANCH}"
+    git push origin --delete ${CURRENT_BRANCH}
+fi
+
 print-cmd "git fork ${CURRENT_BRANCH}"
 git fork "${CURRENT_BRANCH}"
 
-gum confirm --default=0 " Force push to remote?"
-if [[ "$?" -eq 0 ]]; then
-    print-cmd "git push --force origin HEAD"
-    git push --force origin HEAD
-fi
+# gum confirm --default=0 " Force push to remote?"
+# if [[ "$?" -eq 0 ]]; then
+#     print-cmd "git push --force origin HEAD"
+#     git push --force origin HEAD
+# fi
 
 if [[ "${STASH}" == "1" ]]; then
     print-cmd "git stash pop"

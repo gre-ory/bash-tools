@@ -1,4 +1,5 @@
 #!/bin/bash
 
 # \u2717
-echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" [ "$( color red "x" )" ] "$( color red "$1" )
+# echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" [ "$( color red "x" )" ] "$( color red "$*" )
+print-status red x $( color red "$*" )

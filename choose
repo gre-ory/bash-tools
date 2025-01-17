@@ -1,0 +1,84 @@
+#!/bin/bash
+
+# option
+
+HEADER="Please select"
+SANITIZE="0"
+SORT="0"
+MULTI="0"
+DEFAULT=""
+SEPARATOR=""
+while [[ "${1}" =~ ^- ]]; do
+    case "${1}" in
+        --sanitize)     SANITIZE="1";;
+        --sort)         SORT="1";;
+        -h|--header)    HEADER="${2}"; shift;;
+        -m|--multi)     MULTI="1";;
+        -s|--separator) SEPARATOR="${2}"; shift;;
+        -a|--all)       DEFAULT='*';;
+        -d|--default)   DEFAULT="${2}"; shift;;
+        *)              print-error "unknown option ${1}"; exit 1;;
+    esac
+    shift
+done
+
+if [[ "$#" -eq 0 ]]; then
+    VALUES=$( cat - )
+elif [[ "$#" -eq 1 ]]; then
+    if [[ "${SEPARATOR}" == "" ]]; then
+        VALUES=$( echo "${1}" | split-lines )
+    else 
+        VALUES=$( echo "${1}" | split-lines "${SEPARATOR}" )
+    fi
+    shift
+else
+    while [[ "${1}" != "" ]]; do
+        if [[ "${VALUES}" == "" ]]; then
+            VALUES="${1}"
+        else
+            VALUES="${VALUES}\n${1}"
+        fi
+        shift
+    done
+fi
+
+if [[ "${SANITIZE}" == "1" ]]; then
+    VALUES=$( echo -e "${VALUES}" | trim | regex '.+' )
+fi
+
+if [[ "${SORT}" == "1" ]]; then
+    VALUES=$( echo -e "${VALUES}" | sort | uniq )
+fi
+
+if [[ "${DEFAULT}" == "*" ]]; then
+    MULTI="1"
+    DEFAULT=$( echo -e "${VALUES}" | join-lines , )
+elif [[ "${DEFAULT}" != "" ]]; then
+    if [[ "${SEPARATOR}" == "" ]]; then
+        DEFAULT=$( echo -e "${DEFAULT}" | split-lines )
+    else 
+        DEFAULT=$( echo -e "${DEFAULT}" | split-lines "${SEPARATOR}" )
+    fi
+    if [[ "${SANITIZE}" == "1" ]]; then
+        DEFAULT=$( echo -e "${DEFAULT}" | trim | regex '.+' )
+    fi
+    DEFAULT=$( echo -e "${DEFAULT}" | join-lines , )
+fi
+
+if [[ "$( echo "${DEFAULT}" | split-lines , | nb-line )" -gt 1 ]]; then 
+    MULTI="1"
+fi
+
+if [[ "${MULTI}" == "1" ]]; then 
+    if [[ "${HEADER}" != "" ]]; then
+        HEADER="${HEADER} ( x to select or unselect )"
+    else
+        HEADER="Please use x to select or unselect:"
+    fi
+fi
+
+if [[ "${MULTI}" == "1" ]]; then
+    echo -e "${VALUES}" | gum choose --header="${HEADER}" --selected="${DEFAULT}" --no-limit --select-if-one --height=25 --cursor-prefix="[ ] " --selected-prefix="[x] " --unselected-prefix="[ ] "
+else
+    echo -e "${VALUES}" | gum choose --header="${HEADER}" --selected="${DEFAULT}" --height=25
+fi

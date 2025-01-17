@@ -1,0 +1,57 @@
+#!/bin/bash
+
+if [[ "${GH_SESSION}" == "" ]]; then
+  print-error "missing GH_SESSION"
+  exit 1
+fi
+
+# option
+
+VERBOSE="0"
+while [[ "${1}" =~ ^- ]]; do
+    case "${1}" in
+        -v|--verbose) VERBOSE="1";;
+        *)            print-error "unknown option ${1}"; exit 1;;
+    esac
+    shift
+done
+
+SEARCH="org:travelaudience $*"
+[[ "${VERBOSE}" == "1" ]] && print-info "gh search: ${SEARCH}"
+
+SEARCH=$( echo "${SEARCH}" | uri-encode )
+# print-info "search: ${SEARCH}"
+
+URL="https://github.com/search?q=${SEARCH}&type=code"
+[[ "${VERBOSE}" == "1" ]] && print-cmd "curl ${URL}"
+
+# curl 'https://github.com/search?q=${SEARCH}&type=code' \
+#   -H 'accept: application/json' \
+#   -H 'accept-language: en-US,en;q=0.9' \
+#   -H 'cache-control: no-cache' \
+#   -H 'cookie: _device_id=d9426cc60dd7e2c73b50b9cade1ee0fa; _octo=GH1.1.220853262.1711723210; user_session=HmXH3SUGl8ALD8dBLw4E0gxbdDFKWpQlbzw3l1BuU8OlmdlD; __Host-user_session_same_site=HmXH3SUGl8ALD8dBLw4E0gxbdDFKWpQlbzw3l1BuU8OlmdlD; dotcom_user=gvaligiani; logged_in=yes; color_mode=%7B%22color_mode%22%3A%22auto%22%2C%22light_theme%22%3A%7B%22name%22%3A%22light%22%2C%22color_mode%22%3A%22light%22%7D%2C%22dark_theme%22%3A%7B%22name%22%3A%22dark%22%2C%22color_mode%22%3A%22dark%22%7D%7D; cpu_bucket=lg; preferred_color_mode=light; tz=Europe%2FParis; _gh_sess=oyu2lbKIAxNRlN7ivsPKB9THQf3bI3aKDFpXOgrVv4iXu886DAqb7c%2BcbL6kcIrx6bz8v8Lx6GakpunRmiXB31XXYIThyG%2BwjBN5qlSPflV36ftdhW5wgsqMZFI%2BkmW084gYEyKGBjOUtCfOtbmpztvb%2BehqVf3EXs7c1LYkuWI3kJymT%2FolCIKPtHSzfb9NX702vO9%2B2Bna3IrREuQEqes3Q36ibEfuiaSLwlbJAqRnE3857rzI1xwHetTwbJjNQpSbBjQRuWD8MO9Mlc1fDNyTL6iLg%2FrhL5mTWpSE2yTR21spV%2BA2KYL43JZALhCDNkLE1HcUetXJ9nySz8HcgqUe9ar4cDImmscNEraciMsnbAxO4iXiY%2B5XjecHXSgXo3q6B4o3LrHD3lxSuiKXj1Et656mjfSYKQEmEXjrNeL65%2FfyQlTL1w%3D%3D--aUcJqCv7MutOLiIS--q1bxiFPSSUNZ%2FpSIoDobGg%3D%3D' \
+#   -H 'dnt: 1' \
+#   -H 'pragma: no-cache' \
+#   -H 'priority: u=1, i' \
+#   -H 'referer: https://github.com/search?q=${SEARCH}&type=code' \
+#   -H 'sec-ch-ua: "Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"' \
+#   -H 'sec-ch-ua-mobile: ?0' \
+#   -H 'sec-ch-ua-platform: "Windows"' \
+#   -H 'sec-fetch-dest: empty' \
+#   -H 'sec-fetch-mode: cors' \
+#   -H 'sec-fetch-site: same-origin' \
+#   -H 'user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' \
+#   -H 'x-github-target: dotcom' \
+#   -H 'x-react-router: json' \
+#   -H 'x-requested-with: XMLHttpRequest'
+
+CURL_OUTPUT="curl.json"
+
+curl -s "${URL}" \
+  -H 'accept: application/json' \
+  -H "cookie: user_session=${GH_SESSION}" \
+  -H "referer: ${URL}" \
+  -o "${CURL_OUTPUT}"
+
+cat  "${CURL_OUTPUT}" | jq '.payload.results[] | { repo: .repo_nwo, path: .path }' 
+rm -f "${CURL_OUTPUT}"  

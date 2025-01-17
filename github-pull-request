@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 #
 # pre-requesite
 #
@@ -38,6 +40,11 @@ fi
 
 if [[ "${1}" == "checkout" || "${1}" == "co" ]]; then
     ACTION="CHECKOUT"
+    shift
+fi
+
+if [[ "${1}" == "open" || "${1}" == "o" ]]; then
+    ACTION="OPEN"
     shift
 fi
 
@@ -188,7 +195,7 @@ function format_pull_request() {
 
 function color_keywords() {
     # 
-    sed -E "s/(CONFLICTING|DIRTY|BLOCKED)/\o033[1;31m&\o033[0m/g" | \
+    sed -E "s/(CONFLICTING|DIRTY|BLOCKED|CHANGES_REQUESTED)/\o033[1;31m&\o033[0m/g" | \
     sed -E "s/(BEHIND|UNSTABLE|UNKNOWN|REVIEW_REQUIRED)/\o033[1;33m&\o033[0m/g" | \
     sed -E "s/(MERGEABLE|APPROVED|CLEAN)/\o033[1;32m&\o033[0m/g"
 }
@@ -197,18 +204,26 @@ function color_keywords() {
 # template
 #
 
+PARAMETERS_OPEN="repository,number,title,url,author,state,updatedAt"
+# TPL_OPEN='{{range .}}{{tablerow (.repository.nameWithOwner | autocolor "cyan") (timeago .updatedAt | autocolor "black+h") (printf "#%v" .number | autocolor "green") (hyperlink .url (truncate 75 .title)) }}{{end}}'
+TPL_OPEN='{{range .}}{{tablerow (.author.login | autocolor "cyan") (.title) (.url | autocolor "white+d") (timeago .updatedAt | autocolor "black+h") }}{{end}}'
+
 PARAMETERS_LIST="number,title,url,author,closed,mergeable,reviewDecision,mergeStateStatus,updatedAt"
+TPL_LIST='{{range .}}{{tablerow (.author.login | autocolor "cyan") (.mergeable) (.reviewDecision) (.mergeStateStatus) (.title) (.url | autocolor "white+d") (timeago .updatedAt | autocolor "black+h") }}{{end}}'
+# TPL_LIST='{{range .}}{{tablerow (.author.login | autocolor "cyan") (.mergeable) (.reviewDecision) (.mergeStateStatus) (timeago .updatedAt | autocolor "black+h") (printf "#%v" .number | autocolor "green") (hyperlink .url (truncate 75 .title)) }}{{end}}'
 
-TPL_LIST='{{range .}}{{tablerow (printf "#%v" .number | autocolor "green") (hyperlink .url (truncate 50 .title)) (.author.login | autocolor "cyan") (.mergeable) (.reviewDecision) (.mergeStateStatus) (timeago .updatedAt | autocolor "black+h")}}{{end}}'
-
-PARAMETERS_VIEW="number,title,url,author,closed,mergeable,reviewDecision,mergeStateStatus,statusCheckRollup,updatedAt"
-
+# PARAMETERS_VIEW="number,title,url,author,closed,mergeable,reviewDecision,mergeStateStatus,statusCheckRollup,updatedAt"
 # TPL_VIEW='{{printf "#%v" .number | autocolor "green"}} {{hyperlink .url (truncate 80 .title)}} {{.author.login | autocolor "cyan"}} {{.mergeable}} {{.reviewDecision}} {{.mergeStateStatus}} {{(timeago .updatedAt | autocolor "black+h")}} {{.closed}} '
-TPL_VIEW='{{range {.}}}{{tablerow (printf "#%v" .number | autocolor "green") (hyperlink .url (truncate 50 .title)) (.author.login | autocolor "cyan") (.mergeable) (.reviewDecision) (.mergeStateStatus) (timeago .updatedAt | autocolor "black+h")}}{{end}}'
+# TPL_VIEW='{{range {.}}}{{tablerow (.author.login | autocolor "cyan") (.mergeable) (.reviewDecision) (.mergeStateStatus) (timeago .updatedAt | autocolor "black+h") (printf "#%v" .number | autocolor "green") (hyperlink .url .title) }}{{end}}'
 
 #
 # execute
 #
+
+if [[ "${ACTION}" == "OPEN" ]]; then
+    SANITIZED_TPL=$( echo ${TPL_OPEN} | sed 's/"/\\"/g' )
+    script --return --quiet -c "gh search prs --author $( git config github.user ) --state open --limit 100 --json \"${PARAMETERS_OPEN}\" --template \"${SANITIZED_TPL}\"" /dev/null | color_keywords
+fi
 
 if [[ "${ACTION}" == "LIST" ]]; then
 
@@ -231,8 +246,6 @@ if [[ "${ACTION}" == "LIST" ]]; then
     # tweak to enforce color output to gh command
     SANITIZED_TPL=$( echo ${TPL_LIST} | sed 's/"/\\"/g' )
     script --return --quiet -c "gh pr list --json \"${PARAMETERS_LIST}\" --template \"${SANITIZED_TPL}\"" /dev/null | color_keywords
-    
-    #
 
 fi
 
@@ -261,9 +274,9 @@ if [[ "${ACTION}" == "CREATE" ]]; then
 
     print-info "checking for existing pull-request..."
     if [[ "${PULL_REQUEST_ID}" != "" ]]; then
-        PULL_REQUEST_CLOSED=$( gh pr view "${PULL_REQUEST_ID}" --json closed --template '{{ .closed }}' 2> /dev/null )
+        PULL_REQUEST_CLOSED=$( gh pr view "${PULL_REQUEST_ID}" --json closed --template '{{ .closed }}' 2> /dev/null || echo "" )
     else
-        PULL_REQUEST_CLOSED=$( gh pr view --json closed --template '{{ .closed }}' 2> /dev/null )
+        PULL_REQUEST_CLOSED=$( gh pr view --json closed --template '{{ .closed }}' 2> /dev/null || echo "" )
     fi
 
     if [[ "${PULL_REQUEST_CLOSED}" == "false" ]]; then
@@ -295,7 +308,7 @@ if [[ "${ACTION}" == "CREATE" ]]; then
         NO_COMMIT_TITLE="... (Other)"
         echo "${NO_COMMIT_TITLE}" >> ${TMP_FILE}
 
-        COMMIT_TITLE=$( cat ${TMP_FILE} | gum choose --header=" Select commit title: " )
+        COMMIT_TITLE=$( cat ${TMP_FILE} | choose -h "Select commit title:" )
         rm -f ${TMP_FILE}
 
         if [[ "${COMMIT_TITLE}" == "" ]]; then
@@ -319,9 +332,9 @@ if [[ "${ACTION}" == "CREATE" ]]; then
         fi  
 
         if [[ "$( git remote -v | grep travelaudience )" != "" ]]; then
-            gum confirm --default=0 " Do you want to send a notif for review to CXT? "
+            gum confirm --default=0 " Do you want to send a notif for a review? "
             if [[ "$?" -eq 0 ]]; then
-                cxt-review
+                slack-review
             fi 
         fi
 
@@ -393,31 +406,21 @@ if [[ "${ACTION}" == "MERGE" ]]; then
         # merge pull-request
         #
 
+        CURRENT_BRANCH=$( git head )
         if [[ "${PULL_REQUEST_ID}" != "" ]]; then
-            print-cmd "gh pr merge \"${PULL_REQUEST_ID}\" --squash"
-            gh pr merge "${PULL_REQUEST_ID}" --squash
-            if [[ "$?" -ne 0 ]]; then
-                print-warning "merge failed!"
-                exit 1
-            fi
+            print-cmd "gh pr merge \"${PULL_REQUEST_ID}\" --squash --delete-branch"
+            gh pr merge "${PULL_REQUEST_ID}" --squash --delete-branch
         else
-            print-cmd "gh pr merge --squash"
-            gh pr merge --squash
-            if [[ "$?" -ne 0 ]]; then
-                print-warning "merge failed!"
-                exit 1
-            fi
+            print-cmd "gh pr merge --squash --delete-branch"
+            gh pr merge --squash --delete-branch
         fi
 
         #
-        # re-fork current branch
+        # keep current branch
         #
 
-        gum confirm --default=0 " Re-fork current branch?"
-        if [[ "$?" -eq 0 ]]; then
-            print-cmd "git refork"
-            git refork
-        fi
+        gum confirm --default=0 " Stay on branch ${CURRENT_BRANCH}?" 
+        git fork "${CURRENT_BRANCH}"
         
     fi
 fi
@@ -487,7 +490,7 @@ if [[ "${ACTION}" == "VIEW" ]]; then
     if [[ "${PULL_REQUEST_ID}" == "" ]]; then
         PULL_REQUEST_ID=$( gh pr view --json number --jq '.number' )
     fi
-    script --return --quiet -c "gh pr list -S ${PULL_REQUEST_ID} --json \"${PARAMETERS_LIST}\" --template \"${SANITIZED_TPL}\"" /dev/null | color_keywords
+    script --return --quiet -c "gh pr list -S ${PULL_REQUEST_ID} --json \"${PARAMETERS_LIST}\" --template \"${SANITIZED_TPL}\"" /dev/null | grep "/pull/${PULL_REQUEST_ID}" | color_keywords
 
     # gh pr view ${PULL_REQUEST_ID} --json "${PARAMETERS_VIEW}" --template "${TPL_VIEW}"
 

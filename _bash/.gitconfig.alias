@@ -24,7 +24,7 @@
     set-main             = !( git assert-main && git set-parent "$( git main )" )
     fork                 = checkout --track -b
     fork-remote          = "!f() { git echo-cmd 'git fetch -q origin' && git fetch -q origin && git echo-cmd 'git checkout --track -b "'$1'" origin/"'$1'"' && git checkout --track -b "$1" origin/"$1"; }; f"
-    unfork               = !( git echo-cmd 'git sync-parent' && git sync-parent && git echo-cmd 'git checkout '$( git parent ) && git checkout $( git parent ) )
+    unfork               = !( git assert-on-fork && git echo-cmd 'git sync-parent' && git sync-parent && git echo-cmd 'git checkout '$( git parent ) && git checkout $( git parent ) )
     delete               = branch -D
                        
     what                 = rev-parse --abbrev-ref
@@ -40,12 +40,14 @@
     check-head           = !( git what HEAD 2> /dev/null > /dev/null )
     check-source         = !( git check-parent && git what $( git source ) 2> /dev/null > /dev/null )
     check-target         = !( git check-head   && git what $( git target ) 2> /dev/null > /dev/null )
+    check-on-fork        = !( test "$( git parent )" != "$( git head )" )
 
-    assert-main          = !( git check-main || ( echo '[error] unknonw main: '$( git main ) && exit 1 ) )                       
-    assert-parent        = !( git check-parent || ( echo '[error] unknonw parent!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
-    assert-head          = !( git check-head   || ( echo '[error] unknonw head: '$( git head ) && exit 1 ) )
-    assert-source        = !( git check-source || ( echo '[error] unknown source!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
-    assert-target        = !( git check-target || ( echo '[error] unknown target: '$( git target ) && exit 1 ) )
+    assert-main          = !( git check-main    || ( echo '[error] unknonw main: '$( git main ) && exit 1 ) )                       
+    assert-parent        = !( git check-parent  || ( echo '[error] unknonw parent!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
+    assert-head          = !( git check-head    || ( echo '[error] unknonw head: '$( git head ) && exit 1 ) )
+    assert-source        = !( git check-source  || ( echo '[error] unknown source!\n[error]  > git branch --set-upstream-to=<branch>' && exit 1 ) )
+    assert-target        = !( git check-target  || ( echo '[error] unknown target: '$( git target ) && exit 1 ) )
+    assert-on-fork       = !( git check-on-fork || ( echo '[error] not on fork ( parent = head = '$( git parent )' )' && exit 1 ) )
 
     show-main            = !echo ' main   : '$( git main )                   
     show-source          = !echo ' source : '$( git source )
@@ -148,7 +150,7 @@
     fa                   = !( git amend && git force-upload )
     sync                 = !( echo "" && git echo-cmd 'git download' && git download && echo "" && git echo-cmd 'git upload' && git upload && git fio )    
 
-    sync-parent          = !( git echo-cmd 'git fetch origin '$( git parent )':'$( git parent )'' && git fetch origin $( git parent ):$( git parent ) )
+    sync-parent          = !( git assert-on-fork && git echo-cmd 'git fetch origin '$( git parent )':'$( git parent )'' && git fetch origin $( git parent ):$( git parent ) )
 
     reset-last           = !( git echo-cmd 'git reset --soft HEAD~1' && git reset --soft HEAD~1 )
     rl                   = !( git reset-last )

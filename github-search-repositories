@@ -1,0 +1,60 @@
+#!/bin/bash
+
+CLONE="0"
+if [[ "${1}" == "-c" || "${1}" == "--clone" ]]; then
+    CLONE="1"
+    shift
+fi
+
+GH_ORGANIZATION="travelaudience"
+GH_LIMIT=1000
+
+print-header "search github repositories"
+
+# REPOSITORIES="tf-kubernetes-production tf-kubernetes-staging"
+# CONTINUE="0"
+
+CONTINUE="1"
+while [[ "${CONTINUE}" = "1" ]]; do
+    GH_SEARCH_STRING=$( gum input --placeholder="Enter search string" )
+    print-info "search string: ${GH_SEARCH_STRING}"
+    GH_SEARCH_FILENAME=$( gum input --placeholder="Filter by file name ( optional )" )
+    if [[ "${GH_SEARCH_FILENAME}" != "" ]]; then
+        print-info "search filename: ${GH_SEARCH_FILENAME}"
+        print-cmd "gh search code --owner \"${GH_ORGANIZATION}\" \"${GH_SEARCH_STRING}\" --filename \"${GH_SEARCH_FILENAME}\" --json repository --limit \"${GH_LIMIT}\""
+        GH_REPOSITORIES=$( gh search code --owner "$GH_ORGANIZATION" "$GH_SEARCH_STRING" --filename "$GH_SEARCH_FILENAME" --json repository --limit ${GH_LIMIT} | jq -r '.[].repository.nameWithOwner' | print-2 '/' | sort | uniq )
+    else
+        print-cmd "gh search code --owner \"${GH_ORGANIZATION}\" \"${GH_SEARCH_STRING}\" --json repository --limit \"${GH_LIMIT}\""
+        GH_REPOSITORIES=$( gh search code --owner "$GH_ORGANIZATION" "$GH_SEARCH_STRING" --json repository --limit ${GH_LIMIT} | jq -r '.[].repository.nameWithOwner' | print-2 '/' | sort | uniq )
+    fi
+    GH_REPOSITORIES=$( echo "${GH_REPOSITORIES}" | split-lines )
+    NB_REPOSITORIES=$( echo "${GH_REPOSITORIES}" | nb-line )
+    if [[ "${NB_REPOSITORIES}" != "0" ]]; then
+        if [[ "${NB_REPOSITORIES}" == "1" ]]; then
+            print-info "${NB_REPOSITORIES} repository found!"
+        else
+            print-info "${NB_REPOSITORIES} repositories found!"
+        fi
+        if [[ "${REPOSITORIES}" != "" ]]; then
+            REPOSITORIES="${REPOSITORIES}\n${GH_REPOSITORIES}"
+        else
+            REPOSITORIES="${GH_REPOSITORIES}"
+        fi
+    else
+        print-info "no repository found!"
+    fi
+    gum confirm "Additional search?" --default=0 || CONTINUE="0"
+done
+
+if [[ "${REPOSITORIES}" == "" ]]; then
+    print-warning "no repository found!"
+    exit 1
+fi
+
+if [[ "${CLONE}" == "1" ]]; then
+    echo -e "${REPOSITORIES}" | split-lines | sort | uniq | git-clone --confirm
+else
+    echo -e "${REPOSITORIES}" | split-lines | sort | uniq
+fi
+
+

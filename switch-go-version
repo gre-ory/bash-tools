@@ -1,0 +1,72 @@
+#!/bin/bash
+
+set -e
+
+GO_VERSION="${1}"
+if [[ "${GO_VERSION}" == "" ]]; then
+    GO_VERSION=$( ( find /usr/local -maxdepth 1 -type d -name "go_*" | print-n -1 / | print-2 _ | sort -r && echo "other..." ) | gum choose )
+    if [[ "${GO_VERSION}" == "other..." ]]; then
+        GO_VERSION=$( gum input --placeholder="go version..." )
+    fi
+    if [[ "${GO_VERSION}" == "" ]]; then
+        print-error "missing go version!"
+        exit 1
+    fi
+fi
+
+print-header "switch to go ${GO_VERSION}"
+
+GO_DIR="/usr/local/go_${GO_VERSION}"
+if [[ ! -d "${GO_DIR}" ]]; then
+    print-info "missing version ${GO_VERSION} >>> download..."
+
+    TAR_FILE="go${GO_VERSION}.linux-amd64.tar.gz"
+    TAR_URL="https://go.dev/dl/${TAR_FILE}"
+    TAR_TMP_FILE=$( mktemp --suffix .tar.gz )
+    
+    print-cmd "wget -O ${TAR_TMP_FILE} ${TAR_URL}"
+    wget --no-check-certificate -O ${TAR_TMP_FILE} ${TAR_URL}
+    if [[ ! -e "${TAR_TMP_FILE}" ]]; then
+        print-error "failed to download go version ${GO_VERSION}!"
+        exit 1
+    fi
+
+    TAR_TMP_DIR=$( mktemp -d )
+    print-cmd "sudo tar -C $TAR_TMP_DIR -xzvf ${TAR_TMP_FILE}"
+    sudo tar -C $TAR_TMP_DIR -xzvf ${TAR_TMP_FILE}
+    
+    print-cmd "sudo mv $TAR_TMP_DIR/go /usr/local/go_${GO_VERSION}"
+    sudo mv $TAR_TMP_DIR/go ${GO_DIR}
+
+    print-cmd "rm -rf $TAR_TMP_DIR $TAR_TMP_FILE"
+    rm -rf $TAR_TMP_DIR $TAR_TMP_FILE
+
+    # install go tools
+    go install golang.org/x/tools/...@latest
+    go install golang.org/x/tools/gopls@latest
+    go install github.com/ramya-rao-a/go-outline@latest
+    go install github.com/tebeka/go2xunit@latest
+    go install github.com/go-delve/delve/cmd/dlv@latest
+fi
+
+
+print-cmd "sudo rm /usr/local/go"
+sudo rm /usr/local/go
+
+print-cmd "sudo ln -s ${GO_DIR} /usr/local/go"
+sudo ln -s ${GO_DIR} /usr/local/go
+
+ls -Al /usr/local/go
+
+if [[ ! -d "$HOME/.go_${GO_VERSION}" ]]; then
+    print-cmd "mkdir $HOME/.go_${GO_VERSION}"
+    mkdir $HOME/.go_${GO_VERSION}
+fi
+
+print-cmd "rm $HOME/.go"
+rm $HOME/.go
+
+print-cmd "ln -s $HOME/.go_${GO_VERSION} $HOME/.go"
+ln -s $HOME/.go_${GO_VERSION} $HOME/.go
+
+ls -Al $HOME/.go

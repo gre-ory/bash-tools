@@ -96,7 +96,7 @@ alias pa="_ping amadeus.com"
 
 alias bump="github-bump-release"
 alias pr="github-pull-request"
-alias prs="github-pull-request list"
+alias prs="github-pull-request open"
 
 alias unbuffer='stdbuf -o0'
 

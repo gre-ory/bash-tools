@@ -1,3 +1,5 @@
 #!/bin/bash
 
-echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" [ "$( color yellow "i" )" ] $1"
+# echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" [ "$( color yellow "i" )" ] $1"
+# gum log --time.foreground="#61AFEF" -t " 15:04:05" "[ $( color yellow i ) ] $*"
+print-status yellow i "$*"
