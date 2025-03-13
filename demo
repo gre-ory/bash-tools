@@ -1,19 +1,31 @@
 #!/bin/bash
 
-print-step "step >>> $( color green green )"
-print-sub-step "sub-step >>> $( color cyan cyan )"
-print-cmd "cmd args >>> $( color pink pink )"
-print-debug "debug >>> $( color gray gray )"
-print-info "info >>> $( color white white )"
-print-notice "notice >>> $( color yellow yellow )"
-print-warning "warning >>> $( color orange orange )"
-print-error "error >>> $( color red red )"
-print-status cyan "#" "status >>> $( color purple comment )"
+for mode in $( echo "1 0" ); do
+
+    export GUM_LOG=${mode}
+
+    print-header "GUM_LOG=${mode}"
+    print-step my step ">>> $( color red red )"
+    print-sub-step my sub step
+
+    print-cmd my cmd
+
+    print-error my error ">>> $( color green green )"
+    print-warning my warning ">>> $( color white white )"
+    print-notice my notice ">>> $( color green green )"
+    print-info my info ">>> $( color red red )"
+    print-debug my debug ">>> $( color red red )"
+
+    print-ok "OK >>> $( color green green )"
+    print-ko "KO >>> $( color red red )"
+
+    print-status "red-dark" "@" my status with $( color red-dark red-dark ) icon
+    print-status " " "@" my status with $( color gray no-color ) icon
+    print-status "gray" " " my status without icon
+
+done
 
 print-new-line
-
-print-ok "OK >>> $( color green green )"
-print-ko "KO >>> $( color red red )"
 
 print-step "colors"
 for COLOR in $( jq -r 'keys_unsorted[]' $( dirname $( which $0 ) )/_data/colors.json ); do

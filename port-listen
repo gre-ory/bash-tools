@@ -1,0 +1,31 @@
+#!/bin/bash
+
+SUDO="0"
+while [[ "${1}" =~ ^- ]]; do
+    case "${1}" in
+        -s|--sudo)      SUDO="1" ;;
+        --)             shift; break;;
+        *)              print-error "unknown option ${1}"; exit 1 ;;
+    esac
+    shift
+done
+
+for PORT in $( echo "$*" ); do 
+    
+    print-header "port ${PORT}"
+
+    print-cmd "netstat -nlp | egrep \":${PORT}[^0-9]\""
+    if [[ "${SUDO}" == "1" ]]; then
+        sudo netstat -nlp | egrep ":${PORT}[^0-9]"
+    else
+        netstat -nlp | egrep ":${PORT}[^0-9]"
+    fi
+
+    print-cmd "lsof -n -i :${PORT} | grep LISTEN"
+    if [[ "${SUDO}" == "1" ]]; then
+        sudo lsof -n -i :${PORT} | grep LISTEN
+    else
+        lsof -n -i :${PORT} | grep LISTEN
+    fi
+
+done
