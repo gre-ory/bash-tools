@@ -1,0 +1,48 @@
+#!/bin/bash
+
+# option
+
+FORCE="0"
+while [[ "${1}" =~ ^- ]]; do
+    case "${1}" in
+        -f|--force)   FORCE="1";;
+        --)           shift; break;;
+        *)            print-error "unknown option ${1}"; exit 1;;
+    esac
+    shift
+done
+
+TAG="${1}"
+if [[ "${TAG}" == "" ]]; then
+    print-error "mising tag!"
+    exit 1
+fi
+
+if [[ $( git ls-remote --tags origin "refs/tags/${TAG}" ) != "" ]]; then
+    # remote tag exists
+    print-cmd "git fetch origin refs/tags/${TAG}"
+    git fetch origin refs/tags/${TAG}
+fi
+
+# print-cmd "git tag -l ${TAG}"
+if [[ $( git tag -l ${TAG} ) == "" ]]; then
+    print-cmd "git tag ${TAG}"
+    git tag ${TAG}
+elif [[ "${FORCE}" == "1" ]]; then
+    print-cmd "git tag -f ${TAG}"
+    git tag -f ${TAG}
+elif confirm "do you want to force push tag ${TAG}?"; then 
+    FORCE="1"
+    print-cmd "git tag -f ${TAG}"
+    git tag -f ${TAG}
+else
+    exit 0
+fi
+
+if [[ "${FORCE}" == "1" ]]; then
+    print-cmd "git push -f origin tag ${TAG}"
+    git push -f origin tag ${TAG}
+else 
+    print-cmd "git push origin tag ${TAG}"
+    git push origin tag ${TAG}
+fi

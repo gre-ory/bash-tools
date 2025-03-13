@@ -15,7 +15,7 @@ function current_branch() {
     fi
 }
 
-export PS1=' \[\e[1;34m\]\t\[\e[0m\] [   ] \[\e[33m\]\u:\[\e[0m\] \[\e[32m\]\w\[\e[0m\]\[\e[35m\]$(current_branch)\[\e[0m\] > '
+export PS1=' \[\e[1;34m\]\t\[\e[0m\]  [   ] \[\e[33m\]\u:\[\e[0m\] \[\e[32m\]\w\[\e[0m\]\[\e[35m\]$(current_branch)\[\e[0m\] > '
 
 #
 # export display

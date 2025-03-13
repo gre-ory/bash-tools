@@ -1,6 +1,6 @@
 #!/bin/bash
-if [[ $# -gt 0 ]]; then
-  echo $1 | awk '{ print toupper($0); }'
+if [ -t 0 ]; then
+  echo "$*" | awk '{ print toupper($0); }'
 else
   awk '{ print toupper($0); }' 
 fi

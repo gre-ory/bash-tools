@@ -1,3 +1,6 @@
 #!/bin/bash
-
-awk '{ print "dirname " $0 }' | sh | sort | uniq
+if [ -t 0 ]; then
+    echo "$*" | awk '{ print "dirname " $0 }' | sh | sort | uniq
+else
+    awk '{ print "dirname " $0 }' | sh | sort | uniq
+fi

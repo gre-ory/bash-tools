@@ -1,4 +1,11 @@
 #!/bin/bash
 
-# echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" "$( color cyan "----- $1 " )
-gum log --time.foreground="#61AFEF" -t " 15:04:05" "$( color cyan "----- $* " )"
+if [[ "${GUM_LOG}" == "0" ]]; then
+    
+    echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" " $( color cyan "----- $* " )
+
+else
+
+    gum log --time.foreground="#61AFEF" -t " 15:04:05" "$( color cyan "----- $* " )"
+
+fi

@@ -1,20 +1,31 @@
 #!/bin/bash
 
-# >&2 print-debug "${1} >>> ${2} >>> ${#2} >>> ${STATUS}"
-# echo -e " $( color blue $( date '+%H:%M:%S' ) ) [ $( color "$1" "$( echo "${2} " | cut -c1 )" ) ] $3 "
-
-COLOR=${1}
+COLOR=$( trim "${1}" )
 shift
 
 # ICON=$( echo "${1} " | cut -c1 )
-ICON=${1}
+ICON=$( trim "${1}" )
 shift
 
-if [[ "${ICON}" == "" || "${ICON}" == " " ]]; then
-    gum log --time.foreground="#61AFEF" -t " 15:04:05" "[   ] $*"
-elif [[ "${COLOR}" == "" || "${COLOR}" == " " ]]; then
-    gum log --time.foreground="#61AFEF" -t " 15:04:05" "[ ${ICON} ] $*"
-else 
-    gum log --time.foreground="#61AFEF" -t " 15:04:05" "[ $( color "${COLOR}" ${ICON} ) ] $*"
+if [[ "${GUM_LOG}" == "0" ]]; then
+
+    if [[ "${ICON}" == "" ]]; then
+        echo -e " $( color blue $( date '+%H:%M:%S' ) )  [   ] $*"
+    elif [[ "${COLOR}" == "" ]]; then
+        echo -e " $( color blue $( date '+%H:%M:%S' ) )  [ ${ICON} ] $*"
+    else 
+        echo -e " $( color blue $( date '+%H:%M:%S' ) )  [ $( color "${COLOR}" ${ICON} ) ] $*"
+    fi
+
+else
+
+    if [[ "${ICON}" == "" ]]; then
+        gum log --time.foreground="#61AFEF" -t " 15:04:05" "[   ] $*"
+    elif [[ "${COLOR}" == ""  ]]; then
+        gum log --time.foreground="#61AFEF" -t " 15:04:05" "[ ${ICON} ] $*"
+    else 
+        gum log --time.foreground="#61AFEF" -t " 15:04:05" "[ $( color "${COLOR}" ${ICON} ) ] $*"
+    fi
+
 fi
 

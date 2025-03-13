@@ -1,0 +1,40 @@
+#!/bin/bash
+
+for mode in $( echo "0 1" ); do
+
+    export GUM_LOG=${mode}
+
+    print-header "GUM_LOG=${mode}"
+    print-step my step
+    print-sub-step my sub step
+
+    print-cmd my cmd
+
+    print-error my error
+    print-warning my warning
+    print-notice my notice
+    print-info my info
+    print-debug my debug
+
+    print-ok my ko
+    print-ko my ko
+
+    print-status "red-dark" "@" my status with red-dark icon
+    print-status " " "@" my status with no-color icon
+    print-status "gray" " " my status without icon
+
+done
+
+print-header "others"
+
+print-cmd "print-dir"
+print-dir ~/test/my-dir/my-file
+echo "~/test/my-dir/my-file" | print-dir
+
+print-new-line
+
+print-cmd "print-base"
+print-base ~/test/my-dir/my-file
+echo "~/test/my-dir/my-file" | print-base
+
+print-new-line

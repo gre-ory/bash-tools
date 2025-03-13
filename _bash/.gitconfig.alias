@@ -161,8 +161,10 @@
     inc                  = !( git-include )
     refork               = !( git-refork )
     rf                   = !( git refork )
-    sync-tag             = !( git-sync-tag )
-    push-tag             = !( git-push-tag )
+    remote-tag           = "!f() { git-remote-tag $1 $2; }; f"
+    sync-tag             = remote-tag
+    tg                   = remote-tag
+    ftg                  = "!f() { git-remote-tag -f $1 $2; }; f"
 
     repo                 = !( git remote -v | grep origin | head -n 1 | print-2 | print-n -1 '/' | sed 's|\\.git$||' )
     
