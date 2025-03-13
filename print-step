@@ -1,3 +1,12 @@
 #!/bin/bash
 
-gum style " -------- $*" --margin="1 0 0 0" --foreground="#98C379"
+if [[ "${GUM_LOG}" == "0" ]]; then
+
+    print-new-line
+    echo -e " $( color green "--------  $*" )"
+
+else 
+    
+    gum style " --------  $*" --margin="1 0 0 0" --foreground="#98C379"
+
+fi
