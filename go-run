@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# options
+
+SOURCE="0"
+while [[ "${1}" =~ ^- ]]; do
+    case "${1}" in
+        -s|--source)    SOURCE="1" ;;
+        --)             shift; break;;
+        *)              print-error "unknown option ${1}"; exit 1 ;;
+    esac
+    shift
+done
+
+# args
+
+BIN=${1}
+PHASE=$( to-lower ${2:-loc} )
+
+# check
+
+if [[ "${BIN}" == "" ]]; then
+    print-error "missing binary!"
+    exit 1
+fi
+if [[ ! -e ${BIN} ]]; then
+    print-error "invalid binary! ( ${BIN} )"
+    exit 1
+fi
+
+# source ( if requested )
+
+if [[ "${SOURCE}" == "1" ]]; then
+    source go-source "${BIN}" "${PHASE}" || exit 1
+fi
+
+# run
+
+print-header "run ${BIN_NAME} ${PHASE}"
+
+_term() {
+    if [[ "${CHILD}" != "" ]]; then
+        print-cmd "kill -TERM \"${CHILD}\" 2>/dev/null"
+        kill -TERM "${CHILD}" 2>/dev/null
+    fi
+}
+trap _term SIGTERM
+trap _term SIGINT
+
+print-cmd "${BIN} &"
+${BIN} &
+
+CHILD=$!
+print-cmd "wait \"${CHILD}\""
+wait "${CHILD}"

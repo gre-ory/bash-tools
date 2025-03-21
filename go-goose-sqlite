@@ -1,0 +1,60 @@
+#!/bin/bash
+
+# go install github.com/pressly/goose/v3/cmd/goose@latest
+
+# options
+
+SOURCE="0"
+while [[ "${1}" =~ ^- ]]; do
+    case "${1}" in
+        -s|--source)    SOURCE="1" ;;
+        --)             shift; break;;
+        *)              print-error "unknown option ${1}"; exit 1 ;;
+    esac
+    shift
+done
+
+# args
+
+BIN=$( basename ${1} )
+PHASE=$( to-lower ${2:-loc} )
+CMD=$( to-lower ${3:-up} )
+
+# check
+
+if [[ "${BIN}" == "" ]]; then
+    print-warning "missing bin!"
+    exit 1
+fi
+
+# source ( if requested )
+
+if [[ "${SOURCE}" == "1" ]]; then
+    source go-source "${BIN}" "${PHASE}" || exit 1
+fi
+
+print-header "goose sqlite ${BIN} ${PHASE} ${CMD}"
+
+if [[ "${REPO_DIR}" == "" ]]; then
+    print-warning "missing REPO_DIR!"
+    exit 1
+fi
+
+GOOSE_DIR="${REPO_DIR}/db"
+if [[ ! -d "${GOOSE_DIR}" ]]; then
+    print-warning "missing db directory!"
+    exit 0
+fi
+
+if [[ "${SQLITE_DATA_SOURCE}" == "" ]]; then
+    print-warning "missing sqlite data source!"
+    exit 0
+fi
+if [[ ! -f "${SQLITE_DATA_SOURCE}" ]]; then
+    print-warning "invalid sqlite data source! ( ${SQLITE_DATA_SOURCE} )"
+    exit 1
+fi
+
+print-info "SQLITE_DATA_SOURCE = ${SQLITE_DATA_SOURCE}"
+print-cmd "goose -dir ${GOOSE_DIR} sqlite3 ${SQLITE_DATA_SOURCE} ${CMD}"
+goose -dir ${GOOSE_DIR} sqlite3 ${SQLITE_DATA_SOURCE} ${CMD}

@@ -1,0 +1,86 @@
+#!/bin/bash
+
+# args
+
+export BIN=${1}
+export PHASE=$( to-lower ${2:-${PHASE:-loc}} )
+
+# check
+
+if [[ "${BIN}" == "" ]]; then
+    print-error "missing binary!"
+    exit 1
+fi
+if [[ ${BIN} != /* ]]; then
+    print-error "invalid absolute binary path! ( ${BIN} )"
+    exit 1
+fi
+if [[ ! -e ${BIN} ]]; then
+    print-error "invalid binary! ( ${BIN} )"
+    exit 1
+fi
+export BIN_NAME=$( basename "${BIN}" )
+export BIN_DIR=$( dirname "${BIN}" )
+
+if [[ "$( basename ${PWD} )" == "scripts" ]]; then
+    export SCRIPT_DIR="${PWD}"
+elif [[ -d "scripts" ]]; then
+    export SCRIPT_DIR="${PWD}/scripts"
+elif [[ -d "${BIN_DIR}/../scripts" ]]; then
+    export SCRIPT_DIR="$( cd "${BIN_DIR}/../scripts"; echo ${PWD} )"
+else
+    print-error "missing scripts directory!"
+    exit 1
+fi
+
+export REPO_DIR=$( cd "${SCRIPT_DIR}/.."; echo ${PWD} )
+
+
+
+
+
+print-header "source ${BIN_NAME} ${PHASE}"
+
+print-info "BIN = ${BIN}"
+print-info "BIN_NAME = ${BIN_NAME}"
+print-info "BIN_DIR = ${BIN_DIR}"
+print-info "REPO_DIR = ${REPO_DIR}"
+print-info "SCRIPT_DIR = ${SCRIPT_DIR}"
+print-info "PHASE = ${PHASE}"
+
+ENV_FILE="${SCRIPT_DIR}/${PHASE}.env"
+if [[ ! -e "${ENV_FILE}" ]]; then
+    print-error "missing env file for ${PHASE}! ( ${ENV_FILE} )"
+    exit 1
+fi
+
+export ENVIRONMENT=${PHASE}
+export APP_NAME=${BIN_NAME}
+export APP_VERSION=$( cd ${REPO_DIR} > /dev/null 2> /dev/null ; git describe --exact-match --tags $( git log -n1 --pretty='%h' ) 2> /dev/null || echo "v9.9.9"; cd - > /dev/null 2> /dev/null )
+export APP_DIR="${HOME}/.app/${BIN_NAME}/${PHASE}"
+
+print-info "ENVIRONMENT = ${ENVIRONMENT}"
+print-info "APP_NAME = ${APP_NAME}"
+print-info "APP_VERSION = ${APP_VERSION}"
+print-info "APP_DIR = ${APP_DIR}"
+print-cmd "source ${ENV_FILE}"
+
+set -o allexport
+source "${ENV_FILE}"
+set +o allexport
+
+SECRET_FILE="${APP_DIR}/.secrets"
+print-info "SECRET_FILE = ${SECRET_FILE}"
+if [[ -e "${SECRET_FILE}" ]]; then
+    if ! test-readonly -v "${SECRET_FILE}"; then
+        exit 1
+    fi
+
+    print-cmd "source ${SECRET_FILE}"
+
+    set -o allexport
+    source "${SECRET_FILE}"
+    set +o allexport
+else
+    print-warning "no secret file for ${PHASE}! ( ${SECRET_FILE} )"
+fi

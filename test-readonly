@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# options
+
+VERBOSE="0"
+while [[ "${1}" =~ ^- ]]; do
+    case "${1}" in
+        -v|--verbose)   VERBOSE="1" ;;
+        --)             shift; break;;
+        *)              print-error "unknown option ${1}"; exit 1 ;;
+    esac
+    shift
+done
+
+FILE="${1}"
+
+if [[ ! -f "${FILE}" ]]; then
+    if [[ "${VERBOSE}" == "1" ]]; then
+        print-error "file '${FILE}' does not exist!"
+    fi
+    exit 1
+fi
+
+if [[ "$( ls -l "${FILE}" | awk '{ print $1 }' )" == "-rw-------" ]]; then
+    exit 0
+else    
+    if [[ "${VERBOSE}" == "1" ]]; then
+        print-error "file '${FILE}' is not read only! ( $( ls -l ${FILE} | awk '{ print $1 }' ) != -rw------- )"
+    fi
+    exit 1
+fi

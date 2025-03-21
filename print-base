@@ -1,5 +1,5 @@
 #!/bin/bash
-if [ -t 0 ]; then
+if [[ $# -ge 1 || -t 0 ]]; then
   echo "$*" | awk '{ print "basename " $0 }' | sh | sort | uniq
 else
   awk '{ print "basename " $0 }' | sh | sort | uniq

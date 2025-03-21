@@ -18,6 +18,13 @@ function current_branch() {
 export PS1=' \[\e[1;34m\]\t\[\e[0m\]  [   ] \[\e[33m\]\u:\[\e[0m\] \[\e[32m\]\w\[\e[0m\]\[\e[35m\]$(current_branch)\[\e[0m\] > '
 
 #
+# colors
+#
+
+# avoid light green background on 777 directories
+LS_COLORS="ln=01;93:ow=01;96"
+
+#
 # export display
 #
 
