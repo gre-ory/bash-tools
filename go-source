@@ -35,10 +35,6 @@ fi
 
 export REPO_DIR=$( cd "${SCRIPT_DIR}/.."; echo ${PWD} )
 
-
-
-
-
 print-header "source ${BIN_NAME} ${PHASE}"
 
 print-info "BIN = ${BIN}"

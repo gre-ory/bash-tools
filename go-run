@@ -38,18 +38,5 @@ fi
 
 print-header "run ${BIN_NAME} ${PHASE}"
 
-_term() {
-    if [[ "${CHILD}" != "" ]]; then
-        print-cmd "kill -TERM \"${CHILD}\" 2>/dev/null"
-        kill -TERM "${CHILD}" 2>/dev/null
-    fi
-}
-trap _term SIGTERM
-trap _term SIGINT
-
-print-cmd "${BIN} &"
-${BIN} &
-
-CHILD=$!
-print-cmd "wait \"${CHILD}\""
-wait "${CHILD}"
+print-cmd "exec ${BIN}"
+exec ${BIN}
