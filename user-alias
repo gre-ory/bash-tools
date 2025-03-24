@@ -2,14 +2,14 @@
 
 # option
 
-QUIET="0"
+DEFAULT_TO_VALUE="1"
 EVAL="0"
 while [[ "${1}" =~ ^- ]]; do
     case "${1}" in
-        --quiet)  QUIET="1";;
-        --eval)   EVAL="1";;
-        --)       shift; break;;
-        *)        print-error "unknown option ${1}"; exit 1;;
+        --no-default)  DEFAULT_TO_VALUE="0";;
+        --eval)        EVAL="1";;
+        --)            shift; break;;
+        *)             print-error "unknown option ${1}"; exit 1;;
     esac
     shift
 done
@@ -48,7 +48,9 @@ if [[ "${ALIAS_VALUE}" != "" && "${ALIAS_VALUE}" != "null" ]]; then
     else
         echo ${ALIAS_VALUE}
     fi
-else
+elif [[ "${DEFAULT_TO_VALUE}" == "1" ]]; then
     echo ${VALUE}
+else
+    exit 1
 fi
 
