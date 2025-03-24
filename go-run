@@ -5,6 +5,7 @@
 SOURCE="0"
 while [[ "${1}" =~ ^- ]]; do
     case "${1}" in
+        -b|--bash)      source $HOME/.bashrc ;;
         -s|--source)    SOURCE="1" ;;
         --)             shift; break;;
         *)              print-error "unknown option ${1}"; exit 1 ;;
