@@ -8,7 +8,7 @@ while [[ "${1}" =~ ^- ]]; do
         -b|--bash)      source $HOME/.bashrc ;;
         -s|--source)    SOURCE="1" ;;
         --)             shift; break;;
-        *)              print-error "unknown option ${1}"; exit 1 ;;
+        *)              echo "unknown option ${1}"; exit 1 ;;
     esac
     shift
 done
