@@ -2,16 +2,24 @@
 
 # options
 
+BASHRC="0"
 SOURCE="0"
 while [[ "${1}" =~ ^- ]]; do
     case "${1}" in
-        -b|--bash)      source $HOME/.bashrc ;;
+        -b|--bash)      BASHRC="1" ;;
         -s|--source)    SOURCE="1" ;;
         --)             shift; break;;
         *)              echo "unknown option ${1}"; exit 1 ;;
     esac
     shift
 done
+
+# enforce bashrc
+
+if [[ "${BASHRC}" == "1" ]]; then
+    echo " ~> source ${HOME}/.bashrc"
+    source ${HOME}/.bashrc
+fi
 
 # args
 
