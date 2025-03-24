@@ -17,8 +17,12 @@ done
 # enforce bashrc
 
 if [[ "${BASHRC}" == "1" ]]; then
+    ls -Al ${HOME}/.bashrc
     echo " ~> source ${HOME}/.bashrc"
     source ${HOME}/.bashrc
+    echo " ~> PATH: ${PATH}"
+    echo " ~> which to-lower"
+    which to-lower
 fi
 
 # args
