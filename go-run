@@ -36,6 +36,16 @@ if [[ "${BIN}" == "" ]]; then
     print-error "missing binary!"
     exit 1
 fi
+
+# alias ( if any )
+
+print-debug "PHASE = ${PHASE}"
+ENV_DIR=$( user-alias --no-default --eval env-dir "${PHASE}" )
+print-debug "ENV_DIR = ${ENV_DIR}"
+BIN=$( ENV_DIR="${ENV_DIR}" user-alias --eval app-bin "${BIN}" )
+
+# check bin
+
 if [[ ! -e ${BIN} ]]; then
     print-error "invalid binary! ( ${BIN} )"
     exit 1
@@ -48,8 +58,7 @@ if [[ "${SOURCE}" == "1" ]]; then
 fi
 
 # run
-
-print-header "run ${BIN_NAME} ${PHASE}"
+print-header "run $( basename ${BIN} ) ${PHASE}"
 
 print-cmd "exec ${BIN}"
 exec ${BIN}
