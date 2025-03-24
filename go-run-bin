@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# options
+
+SOURCE_ENV="0"
+while [[ "${1}" =~ ^- ]]; do
+    case "${1}" in
+        -s|--source-env)  SOURCE_ENV="1" ;;
+        --)               shift; break;;
+        *)                echo "unknown option ${1}"; exit 1 ;;
+    esac
+    shift
+done
+
+# args
+
+BIN=${1}
+PHASE=$( to-lower ${2:-loc} )
+
+# check
+
+if [[ "${BIN}" == "" ]]; then
+    print-error "missing binary!"
+    exit 1
+fi
+
+# check bin
+
+if [[ ! -e ${BIN} ]]; then
+
+    # try bin alias
+
+    # print-debug "PHASE = ${PHASE}"
+    ENV_DIR=$( user-alias --no-default --eval env-dir "${PHASE}" )
+    # print-debug "ENV_DIR = ${ENV_DIR}"
+    BIN=$( ENV_DIR="${ENV_DIR}" user-alias --eval app-bin "${BIN}" )
+    # print-debug "BIN = ${BIN}"
+
+    if [[ ! -e ${BIN} ]]; then
+        print-error "invalid binary! ( ${BIN} )"
+        exit 1
+    fi
+fi
+
+# source bin env ( if requested )
+
+if [[ "${SOURCE_ENV}" == "1" ]]; then
+    source go-source-bin-env "${BIN}" "${PHASE}" || exit 1
+fi
+
+# run
+print-header "run $( basename ${BIN} ) ${PHASE}"
+
+print-cmd "exec ${BIN}"
+exec ${BIN}

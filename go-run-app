@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# set -x 
+
+# args
+
+RUN_SCRIPT=${1}
+shift
+
+PHASE=$( to-lower ${1:-loc} )
+
+# check
+
+if [[ "${RUN_SCRIPT}" == "" ]]; then
+    print-error "missing run script!"
+    exit 1
+fi
+
+# check run script
+
+if [[ ! -e ${RUN_SCRIPT} ]]; then
+
+    # try bin alias
+
+    # print-debug "PHASE = ${PHASE}"
+    ENV_DIR=$( user-alias --no-default --eval env-dir "${PHASE}" )
+    # print-debug "ENV_DIR = ${ENV_DIR}"
+    RUN_SCRIPT=$( ENV_DIR="${ENV_DIR}" user-alias --eval app-run "${RUN_SCRIPT}" )
+    # print-debug "RUN_SCRIPT = ${RUN_SCRIPT}"
+
+    if [[ ! -e ${RUN_SCRIPT} ]]; then
+        print-error "invalid run script! ( ${RUN_SCRIPT} )"
+        exit 1
+    fi
+fi
+
+print-cmd "exec ${RUN_SCRIPT} $*"
+exec ${RUN_SCRIPT} $*
