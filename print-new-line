@@ -1,4 +1,4 @@
 #!/bin/bash
 if [[ "${__INCLUDED__}" != "1" ]]; then
-	echo -e ""
+	>&2 echo -e ""
 fi

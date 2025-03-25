@@ -3,7 +3,7 @@
 if [[ "${GUM_LOG}" == "0" ]]; then
 
     print-new-line
-    echo -e " $( color green "--------  $*" )"
+    >&2 echo -e " $( color green "--------  $*" )"
 
 else 
     

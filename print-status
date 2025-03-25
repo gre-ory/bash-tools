@@ -10,11 +10,11 @@ shift
 if [[ "${GUM_LOG}" == "0" ]]; then
 
     if [[ "${ICON}" == "" ]]; then
-        echo -e " $( color blue $( date '+%H:%M:%S' ) )  [   ] $*"
+        >&2 echo -e " $( color blue $( date '+%H:%M:%S' ) )  [   ] $*"
     elif [[ "${COLOR}" == "" ]]; then
-        echo -e " $( color blue $( date '+%H:%M:%S' ) )  [ ${ICON} ] $*"
+        >&2 echo -e " $( color blue $( date '+%H:%M:%S' ) )  [ ${ICON} ] $*"
     else 
-        echo -e " $( color blue $( date '+%H:%M:%S' ) )  [ $( color "${COLOR}" ${ICON} ) ] $*"
+        >&2 echo -e " $( color blue $( date '+%H:%M:%S' ) )  [ $( color "${COLOR}" ${ICON} ) ] $*"
     fi
 
 else

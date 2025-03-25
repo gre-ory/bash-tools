@@ -2,7 +2,7 @@
 
 if [[ "${GUM_LOG}" == "0" ]]; then
     
-    echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" " $( color cyan "----- $* " )
+    >&2 echo -e " "$( color blue "$( date '+%H:%M:%S' )" )" " $( color cyan "----- $* " )
 
 else
 
